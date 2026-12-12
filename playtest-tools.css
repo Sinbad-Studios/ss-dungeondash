@@ -1,0 +1,129 @@
+html[data-playtest="true"] #sb-splash {
+  display: none;
+}
+
+#playtest-workspace {
+  box-sizing: border-box;
+  width: min(100% - 12px, 630px);
+  height: calc(100% - 12px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid #7389a1;
+  border-radius: 12px;
+  background: #17283d;
+  color: #fff;
+  overflow: hidden;
+}
+
+#playtest-workspace[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+#playtest-workspace::backdrop {
+  background: #07111dcc;
+}
+
+#playtest-workspace header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+}
+
+#playtest-workspace header button {
+  min-height: 44px;
+}
+
+#playtest-workspace iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+#playtest-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+  background: #17283d;
+}
+
+#playtest-toolbar p {
+  width: 100%;
+  margin: 0 0 4px;
+  color: #e1ebf6;
+  font-size: .85rem;
+}
+
+#playtest-toolbar button {
+  min-height: 44px;
+}
+
+#modal[data-kind="playtest"] #choices details {
+  border: 1px solid #ffffff36;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+#modal[data-kind="playtest"] summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#modal[data-kind="playtest"] details > div {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0 6px;
+}
+
+#modal[data-kind="playtest"] label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: .9rem;
+}
+
+#modal[data-kind="playtest"] input,
+#modal[data-kind="playtest"] select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #7389a1;
+  border-radius: 6px;
+  background: #121e2e;
+  color: #fff;
+  color-scheme: dark;
+  font: inherit;
+}
+
+#modal[data-kind="playtest"] input[type="number"] {
+  width: 8rem;
+}
+
+#modal[data-kind="playtest"] input[aria-invalid="true"] {
+  border-color: #ff8585;
+}
+
+#modal[data-kind="playtest"] #choices button {
+  min-height: 44px;
+  display: block;
+}
+
+#modal[data-kind="playtest"] p {
+  margin: 2px 0;
+  color: #e1ebf6;
+  font-size: .88rem;
+}
+
+#modal[data-kind="playtest"] [role="status"]:empty {
+  display: none;
+}

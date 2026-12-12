@@ -1,0 +1,549 @@
+'use strict';
+
+const testTools = (() => {
+  const scenarios = {
+    'Shield blocks a spike': {
+      instructions: 'Dash right through the raised spike. Your shield should break and your hearts should stay full.',
+      shield: true, spikes: [{x: 2, y: 1, phase: 0}]
+    },
+    'Portal exit into mud': {
+      instructions: 'Dash right into the portal. You should emerge on the lower row and stop on the mud one tile past the exit.',
+      portals: [{x: 2, y: 1}, {x: 2, y: 4}], mud: ['3,4']
+    },
+    'Teleport warning and arrival': {
+      instructions: 'Dash right to reveal the mage’s destination rune. Dash left to see the mage arrive at the rune.',
+      floor: 3, es: [{x: 3, y: 4, type: 4}]
+    },
+    'Last move clears the floor': {
+      instructions: 'Dash right with one move left. Killing the final enemy should open the victory screen and award gold and XP.',
+      remaining: 1, es: [{x: 3, y: 1, type: 0}]
+    },
+    'Crate one hit from breaking': {
+      instructions: 'Dash right into the crate. It should break and award 50 score.',
+      crates: [{x: 3, y: 1, hp: 1}]
+    },
+    'Lose the last heart': {
+      instructions: 'Dash right through the raised spike. The expedition should end with a message about losing your hearts.',
+      hp: 1, spikes: [{x: 2, y: 1, phase: 0}]
+    },
+    'Run out of moves': {
+      instructions: 'Dash right with one move left. The expedition should end with a message about running out of moves.',
+      remaining: 1
+    },
+    'Daily treasure across midnight': {
+      instructions: 'Claim today’s treasure and verify that a second claim is disabled. Advance one day to claim again.',
+      daily: true
+    }
+  };
+  const placementTypes = [
+    'Goblin', 'Skeleton', 'Slime', 'Bat', 'Warp mage',
+    'Raised spike', 'Lowered spike', 'Mud', 'Crate', 'Portal pair',
+    'Heart', 'Extra moves', 'Gold', 'Shield', 'Remove object'
+  ];
+  let startingPoint, testDate = '', overlay = false;
+  let speed = 1, stepping = false, placement = '', portalStart = null;
+
+  function element(tag, content) {
+    const node = document.createElement(tag);
+    if (content) node.textContent = content;
+    return node;
+  }
+
+  function button(text, action) {
+    const node = element('button', text);
+    node.type = 'button';
+    node.onclick = action;
+    return node;
+  }
+
+  function state() {
+    return {
+      floor, seed, hearts: hp, shield, remainingMoves: limit - moves,
+      blessings: build, profile: meta, testDate
+    };
+  }
+
+  function checkpoint(name, instructions = '', dailyScenario = false) {
+    startingPoint = structuredClone({
+      name, instructions, dailyScenario, layout, state: state(), base
+    });
+    refreshToolbar();
+  }
+
+  function enterBoard() {
+    inMenu = false;
+    hasRun = true;
+    $('menu').hidden = true;
+    $('playScreen').hidden = false;
+    closeModal();
+  }
+
+  function restore() {
+    if (!startingPoint) return;
+    const start = structuredClone(startingPoint);
+    const before = start.state;
+    floor = before.floor;
+    seed = before.seed;
+    hp = before.hearts;
+    shield = before.shield;
+    base = start.base;
+    build = before.blessings;
+    meta = before.profile;
+    testDate = before.testDate;
+    layout = start.layout;
+    placement = '';
+    portalStart = null;
+    stepping = false;
+    save();
+    if (start.dailyScenario) {
+      showMenu();
+      showDaily();
+      return;
+    }
+    enterBoard();
+    load(false);
+    for (const crate of layout.crates || []) {
+      if (crate.hp) crates.get(key(crate.x, crate.y)).hp = crate.hp;
+    }
+    limit = before.remainingMoves;
+    summon = 0;
+    hud();
+    refreshToolbar();
+  }
+
+  function startBoard(number, boardSeed, scenario) {
+    floor = number;
+    seed = boardSeed;
+    hp = scenario?.hp ?? 3;
+    shield = scenario?.shield ?? false;
+    build = {};
+    base = 0;
+    enterBoard();
+    if (scenario) {
+      layout = {
+        w: 7, h: 6, start: {x: 0, y: 1}, theme: 0, blocks: new Set(),
+        es: scenario.es || [{x: 5, y: 4, type: 0}],
+        items: scenario.items || [], spikes: scenario.spikes || [],
+        portals: scenario.portals || null, mud: new Set(scenario.mud),
+        crates: scenario.crates || []
+      };
+      solvable(layout);
+    } else {
+      layout = generate(seed);
+    }
+    load(false);
+    for (const crate of layout.crates || []) {
+      if (crate.hp) crates.get(key(crate.x, crate.y)).hp = crate.hp;
+    }
+    limit = scenario?.remaining ?? limit;
+    summon = 0;
+    hud();
+  }
+
+  function localDate() {
+    return new Date().toLocaleDateString('en-CA');
+  }
+
+  function showDaily() {
+    daily();
+    $('choices').append(
+      button('Advance one day', () => {
+        const next = new Date((testDate || localDate()) + 'T12:00:00Z');
+        next.setUTCDate(next.getUTCDate() + 1);
+        testDate = next.toISOString().slice(0, 10);
+        showDaily();
+      }),
+      button('Playtest Tools', open)
+    );
+    $('modalText').textContent = 'Test date ' + (testDate || localDate()) + '. ' +
+      (startingPoint?.dailyScenario ? scenarios['Daily treasure across midnight'].instructions : 'One reward per calendar day.');
+  }
+
+  function startScenario(name) {
+    const scenario = structuredClone(scenarios[name]);
+    placement = '';
+    portalStart = null;
+    if (scenario.daily) {
+      meta = freshProfile();
+      testDate = localDate();
+      save();
+      showMenu();
+      checkpoint(name, scenario.instructions, true);
+      showDaily();
+      return;
+    }
+    startBoard(scenario.floor || 1, 42, scenario);
+    checkpoint(name, scenario.instructions);
+  }
+
+  function openSandbox() {
+    const url = new URL(location.href);
+    url.searchParams.set('playtest', '1');
+    const dialog = element('dialog');
+    dialog.id = 'playtest-workspace';
+    dialog.setAttribute('aria-label', 'Playtest Tools');
+    const header = element('header');
+    const close = button('Return to regular game', () => dialog.close());
+    close.autofocus = true;
+    header.append(element('strong', 'Playtest mode'), close);
+    const game = element('iframe');
+    game.title = 'Dungeon Dash playtest';
+    game.src = url.href;
+    game.allow = 'fullscreen; autoplay';
+    dialog.append(header, game);
+    dialog.addEventListener('close', () => dialog.remove(), {once: true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function open() {
+    if (anim || victoryDelay) return;
+    debugActive = true;
+    toolbar.hidden = false;
+    refreshToolbar();
+    const title = $('modalTitle').textContent;
+    const outcomeOpen = !$('panel').hidden && (title === 'Dungeon cleared!' || title === 'Expedition ended');
+    const previousOutcome = outcomeOpen && {
+      title,
+      text: $('modalText').textContent,
+      kind: $('modal').dataset.kind,
+      choices: [...$('choices').childNodes]
+    };
+    modal('Playtest Tools', testMode ? 'Edits take effect immediately in the sandbox.' :
+      'Edits take effect immediately. Currency and permanent upgrades are saved to your regular profile.', []);
+    $('modal').dataset.kind = 'playtest';
+    const content = $('choices');
+    const status = element('p');
+    status.setAttribute('role', 'status');
+    const canEdit = !inMenu && !won && !failed;
+
+    function group(title) {
+      const details = element('details');
+      details.append(element('summary', title));
+      const body = element('div');
+      details.append(body);
+      content.append(details);
+      return body;
+    }
+
+    function field(parent, label, kind, value, options) {
+      const wrapper = element('label', label);
+      const input = element(kind === 'select' ? 'select' : 'input');
+      if (kind === 'select') {
+        for (const option of options) input.append(element('option', option));
+        input.value = value;
+      } else {
+        input.type = kind;
+        if (kind === 'checkbox') input.checked = value;
+        else input.value = value;
+      }
+      wrapper.append(input);
+      parent.append(wrapper);
+      return input;
+    }
+
+    function liveNumber(parent, label, value, min, max, apply, permanent = false) {
+      const input = field(parent, label, 'number', value);
+      input.min = min;
+      input.max = max;
+      input.required = true;
+      input.oninput = () => {
+        if (!input.validity.valid) {
+          input.setAttribute('aria-invalid', 'true');
+          status.textContent = 'Enter a whole number from ' + min + ' to ' + max + ' for ' + label + '.';
+          return;
+        }
+        input.removeAttribute('aria-invalid');
+        const next = input.valueAsNumber;
+        apply(next);
+        if (permanent) save();
+        hud();
+        status.textContent = label + ' updated.';
+      };
+      return input;
+    }
+
+    function setNumber(input, value) {
+      input.value = value;
+      input.oninput();
+    }
+
+    if (testMode) {
+      const boards = group('Scenarios and floors');
+      boards.parentElement.open = !canEdit;
+      const names = Object.keys(scenarios);
+      const scenario = field(boards, 'Scenario', 'select', names[0], names);
+      const instructions = element('p', scenarios[scenario.value].instructions);
+      scenario.onchange = () => { instructions.textContent = scenarios[scenario.value].instructions; };
+      boards.append(instructions, button('Load scenario', () => startScenario(scenario.value)));
+      if (startingPoint) boards.append(button('Restart ' + startingPoint.name, restore));
+      const floorInput = field(boards, 'Floor (1–9999)', 'number', floor);
+      const seedInput = field(boards, 'Board seed (blank for random)', 'number', hasRun ? seed : '');
+      boards.append(button('Load generated floor', () => {
+        const target = Number(floorInput.value);
+        const newSeed = seedInput.value === '' ? Math.floor(Math.random() * 2 ** 32) : Number(seedInput.value);
+        if (!Number.isInteger(target) || target < 1 || target > 9999 ||
+            !Number.isInteger(newSeed) || newSeed < 0 || newSeed >= 2 ** 32) {
+          status.textContent = 'Enter a floor from 1 to 9999 and a seed from 0 to 4294967295.';
+          return;
+        }
+        placement = '';
+        portalStart = null;
+        startBoard(target, newSeed);
+        checkpoint('Generated floor');
+      }));
+    }
+
+    let blade;
+    if (canEdit) {
+      const player = group('Player state and outcomes');
+      const hearts = liveNumber(player, 'Hearts', hp, 1, 3, value => { hp = value; });
+      const remaining = liveNumber(player, 'Moves left', limit - moves, 1, 9999, value => { limit = moves + value; });
+      const shieldInput = field(player, 'Shield ready', 'checkbox', shield);
+      shieldInput.oninput = () => {
+        shield = shieldInput.checked;
+        hud();
+        status.textContent = shield ? 'Shield ready.' : 'Shield removed.';
+      };
+      blade = liveNumber(player, 'Base blade damage per hit (saved)', 1 + meta.power, 1, 4,
+        value => { meta.power = value - 1; }, true);
+      player.append(element('p', 'Blessings apply to this run. Set a blessing to 0 to turn it off.'));
+      const blessingLabels = {
+        blade: 'Extra blade damage per hit',
+        blast: 'Damage to adjacent enemies on a kill',
+        fortune: 'Bonus gold per floor cleared (+5 per point)',
+        combo: 'Bonus score per kill (+50 per point before combos)',
+        swift: 'Dash speed boost'
+      };
+      for (const [id, label] of Object.entries(blessingLabels)) {
+        liveNumber(player, label, rank(id), 0, 10, value => {
+          if (value) build[id] = value;
+          else delete build[id];
+        });
+      }
+      player.append(
+        button('One heart left', () => setNumber(hearts, 1)),
+        button('One move left', () => setNumber(remaining, 1)),
+        button('Enable shield', () => {
+          shieldInput.checked = true;
+          shieldInput.oninput();
+        }),
+        button('Clear floor', () => {
+          for (const enemy of [...enemies]) {
+            if (enemies.includes(enemy)) damage(enemy, enemy.hp);
+          }
+          clearFloor();
+        }),
+        button('End run by damage', () => {
+          while (hp) hurt(p.x, p.y);
+          hud();
+          endRun('You lost all hearts.');
+        }),
+        button('End run by move limit', () => {
+          moves = limit;
+          hud();
+          endRun('You ran out of moves.');
+        })
+      );
+
+      const board = group('Board overlay, speed and placement');
+      const overlayInput = field(board, 'Show dash destinations', 'checkbox', overlay);
+      overlayInput.onchange = () => { overlay = overlayInput.checked; };
+      const speeds = {'Normal': 1, 'Quarter speed': .25, 'Step by step': 0};
+      const speedInput = field(board, 'Dash speed', 'select',
+        Object.keys(speeds).find(name => speeds[name] === speed), Object.keys(speeds));
+      speedInput.onchange = () => { speed = speeds[speedInput.value]; refreshToolbar(); };
+      const object = field(board, 'Place on a free tile', 'select', placementTypes[0], placementTypes);
+      board.append(button('Choose tile on board', () => {
+        placement = object.value;
+        portalStart = null;
+        refreshToolbar();
+        closeModal();
+      }));
+    }
+
+    const profile = group(testMode ? 'Test profile, currency and calendar' : 'Regular game currency');
+    const profiles = {
+      'Fresh player': {},
+      'One kill from quest reward': {kills: 24},
+      'Maxed forge': {power: 3, coins: 1000},
+      'One gold short of a hero': {coins: 59},
+      'Hero purchase with gems': {gems: 10}
+    };
+    const preset = testMode && field(profile, 'Profile preset', 'select', Object.keys(profiles)[0], Object.keys(profiles));
+    const gold = liveNumber(profile, 'Gold', meta.coins, 0, Number.MAX_SAFE_INTEGER, value => { meta.coins = value; }, true);
+    const gems = liveNumber(profile, 'Gems', meta.gems, 0, Number.MAX_SAFE_INTEGER, value => { meta.gems = value; }, true);
+    const date = testMode && field(profile, 'Test date (blank uses today)', 'date', testDate);
+    if (testMode) {
+      date.onchange = () => {
+        testDate = date.value;
+        status.textContent = 'Test date updated.';
+      };
+      profile.append(button('Load test profile', () => {
+        meta = Object.assign(freshProfile(), profiles[preset.value]);
+        save();
+        hud();
+        gold.value = meta.coins;
+        gems.value = meta.gems;
+        gold.removeAttribute('aria-invalid');
+        gems.removeAttribute('aria-invalid');
+        if (blade) {
+          blade.value = 1 + meta.power;
+          blade.removeAttribute('aria-invalid');
+        }
+        status.textContent = 'Loaded ' + preset.value + '.';
+      }));
+    }
+    profile.append(
+      button('Open daily treasure', testMode ? showDaily : daily),
+      button('Open quest board', quests),
+      button('Open hero gallery', heroes),
+      button('Open forge', forge)
+    );
+
+    if (!testMode) {
+      if (inMenu) content.prepend(element('p', 'Start or resume an expedition to edit the board and player state.'));
+      content.append(button('Open separate sandbox', openSandbox));
+    }
+    content.append(status, button(previousOutcome ? 'Back to expedition result' : inMenu ? 'Back to main menu' : 'Back to game', () => {
+      if (!previousOutcome) {
+        closeModal();
+        return;
+      }
+      $('modalTitle').textContent = previousOutcome.title;
+      $('modalText').textContent = previousOutcome.text;
+      $('modal').dataset.kind = previousOutcome.kind;
+      $('choices').replaceChildren(...previousOutcome.choices);
+    }));
+  }
+
+  function placeAt(event) {
+    if (!placement) return false;
+    if (anim || won || failed || !$('panel').hidden) return true;
+    const rect = c.getBoundingClientRect();
+    const x = Math.floor(((event.clientX - rect.left) * c.width / rect.width - ox) / S);
+    const y = Math.floor(((event.clientY - rect.top) * c.height / rect.height - oy) / S);
+    const atTile = target => target.x === x && target.y === y;
+    const tile = key(x, y);
+    const point = {x, y};
+    const enemy = enemies.find(atTile);
+
+    if (x < 0 || y < 0 || x >= W || y >= H || layout.blocks.has(tile) || atTile(p)) {
+      refreshToolbar('Choose a tile inside the board away from walls and the hero.');
+      return true;
+    }
+    if (placement === 'Remove object') {
+      if (enemy && enemies.length === 1) {
+        refreshToolbar('Keep at least one enemy on the board to test a floor clear.');
+        return true;
+      }
+      if (enemy) {
+        enemies.splice(enemies.indexOf(enemy), 1);
+        initial--;
+      }
+      items = items.filter(item => !atTile(item));
+      layout.spikes = layout.spikes.filter(spike => !atTile(spike));
+      layout.mud.delete(tile);
+      crates.delete(tile);
+      if (layout.portals?.some(atTile)) layout.portals = null;
+    } else if (enemy || items.some(atTile) || layout.spikes.some(atTile) ||
+               layout.mud.has(tile) || crates.has(tile) || layout.portals?.some(atTile)) {
+      refreshToolbar('That tile is occupied. Choose another tile or remove its object first.');
+      return true;
+    } else if (placement === 'Portal pair') {
+      if (!portalStart || atTile(portalStart)) {
+        portalStart = point;
+        refreshToolbar('Choose a different free tile for the portal exit.');
+        return true;
+      }
+      layout.portals = [portalStart, point];
+    } else if (placementTypes.indexOf(placement) < 5) {
+      const type = placementTypes.indexOf(placement);
+      const maxHp = 1 + Number(floor >= 2 && type === 1) +
+        2 * Number(floor >= 6 && type === 2) + Number(floor >= 6 && type === 4);
+      enemies.push({...point, type, hp: maxHp, maxHp, charge: 0});
+      initial++;
+    } else if (placement.endsWith('spike')) {
+      const up = placement === 'Raised spike';
+      layout.spikes.push({...point, phase: (moves + (up ? 0 : 1)) % 2});
+    } else if (placement === 'Mud') {
+      layout.mud.add(tile);
+    } else if (placement === 'Crate') {
+      crates.set(tile, {...point, hp: 3, wob: 0});
+    } else {
+      items.push({...point, type: placement === 'Extra moves' ? 'time' : placement.toLowerCase()});
+    }
+    placement = '';
+    portalStart = null;
+    layout.crateKeys = new Set(crates.keys());
+    solvable(layout);
+    warn();
+    hud();
+    refreshToolbar();
+    return true;
+  }
+
+  function frameDelta(dt) {
+    if (speed) return dt * speed;
+    if (!anim) return dt;
+    if (!stepping) return 0;
+    stepping = false;
+    return duration() - anim.t;
+  }
+
+  function drawOverlay() {
+    if (!overlay || anim || won || failed) return;
+    const colors = ['#a1eeff', '#fadb90', '#e2adff', '#a6f2ba'];
+    dirs.forEach(([dx, dy], index) => {
+      const path = slide({...layout, crateKeys: crates}, p.x, p.y, dx, dy);
+      if (!path.length) return;
+      const end = path.at(-1);
+      const [x, y] = center(end.x, end.y);
+      g.save();
+      g.strokeStyle = colors[index];
+      g.lineWidth = 3;
+      g.strokeRect(x - S * .28, y - S * .28, S * .56, S * .56);
+      g.restore();
+    });
+  }
+
+  let toolbar, toolbarText, step, restart, cancelPlacement;
+  function refreshToolbar(message) {
+    if (!toolbar) return;
+    toolbarText.textContent = message || (placement ? 'Tap a tile to place: ' + placement :
+      testMode ? [startingPoint?.name, startingPoint?.instructions, 'Seed ' + seed].filter(Boolean).join(' · ') :
+        'Editing your regular game');
+    cancelPlacement.hidden = !placement;
+    step.hidden = speed !== 0;
+    restart.hidden = !startingPoint || startingPoint.dailyScenario;
+  }
+
+  toolbar = element('div');
+  toolbar.id = 'playtest-toolbar';
+  toolbar.hidden = !testMode;
+  toolbarText = element('p');
+  toolbarText.setAttribute('aria-live', 'polite');
+  step = button('Step dash', () => {
+    if (anim) stepping = true;
+    else refreshToolbar('Start a dash with a swipe or direction key, then press Step dash.');
+  });
+  restart = button('Restart scenario', restore);
+  cancelPlacement = button('Cancel placement', () => {
+    placement = '';
+    portalStart = null;
+    refreshToolbar();
+  });
+  toolbar.append(toolbarText, button('Playtest Tools', open), restart, step, cancelPlacement);
+  $('playScreen').querySelector('.arena').before(toolbar);
+  if (testMode) $('menu').querySelector('.actionDeck').prepend(element('p', 'Playtest mode · Separate test profile'));
+  return {
+    open, checkpoint, frameDelta, drawOverlay, placeAt, showDaily,
+    isPlacing: () => Boolean(placement),
+    resetBoardTools() {
+      placement = '';
+      portalStart = null;
+      stepping = false;
+    },
+    get date() { return testDate; }
+  };
+})();
