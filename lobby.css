@@ -1,0 +1,110 @@
+body:has(#menu:not([hidden])) {padding:0;background:#0e1022}
+#game:has(#menu:not([hidden])) {width:min(100%,580px);padding:0;border:0;border-radius:0}
+#menu[hidden],#menu [hidden]{display:none!important}
+#menu {
+  width:min(100%,580px);margin:auto;
+  height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  background:#101328;color:#fff4dc;overflow:hidden;
+  font:800 14px/1.1 system-ui,sans-serif;isolation:isolate;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#menu button {
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  border:0;padding:0;min-height:44px;background:none;box-shadow:none;
+  color:inherit;font:inherit;transition:transform .13s,filter .13s;
+}
+#menu button:active {transform:translateY(3px) scale(.96);filter:brightness(1.24)}
+#menu button:focus-visible {outline:3px solid #fff4a0;outline-offset:-3px}
+.hudBar,#menu nav {
+  display:flex;align-items:center;background:linear-gradient(#303555,#181d38);
+  border-bottom:2px solid #927247;box-shadow:0 4px 16px #070a1eb3;z-index:1;
+}
+.hudBar {gap:clamp(4px,2vw,12px);padding:clamp(4px,1.3dvh,14px) 3%}
+#menu #profile {display:grid;grid-template-columns:42px auto;gap:0 7px;text-align:left;margin-right:auto}
+#menu #portrait {grid-row:span 2;width:42px;height:42px;background:#475481;border:2px solid #ffce75;border-radius:50%}
+.levelBar {width:clamp(44px,14vw,86px);height:8px;background:#090d20;border-radius:6px;overflow:hidden}
+#xpFill {display:block;height:100%;background:linear-gradient(#adff85,#43c875)}
+.wallet {display:flex;align-items:center;gap:5px;background:#0e1126;border:1px solid #53577b;border-radius:25px;padding:6px 10px 6px 5px;min-width:19%}
+.wallet b {font-size:14px}
+.wallet i {width:19px;height:19px;border-radius:50%;background:#e88b16;border:3px solid #ffdb55;box-shadow:inset 2px 2px #bf651b,0 2px #9d5016}
+.wallet i:after {content:"";display:block;margin:3px auto;width:4px;height:8px;background:#fff397;transform:skew(-10deg)}
+.wallet+.wallet i {background:conic-gradient(#cbffff,#4cf,#2578d9,#91fbff,#cbffff);clip-path:polygon(20% 5%,80% 5%,100% 40%,50% 100%,0 40%);border:none}
+.wallet+.wallet i:after {display:none}
+#menu #settings {width:44px;font: bold 27px system-ui;color:#d3e5ff}
+.cavern {position:relative;container-type:size;background:url(./cavern.svg) center/100% 100%}
+.cavern:before,.cavern:after {content:"";position:absolute;inset:0;pointer-events:none}
+.cavern:before {background:radial-gradient(ellipse 17% 14% at 13% 36%,#ffb83e80,transparent),radial-gradient(ellipse 17% 14% at 87% 36%,#ffb83e80,transparent);animation:flicker .77s infinite alternate}
+.cavern:after {background:radial-gradient(ellipse 33% 30% at 50% 57%,#f7cdff88,transparent);animation:flicker 3s infinite alternate}
+@keyframes flicker {0%,39%{opacity:.38}26%,100%{opacity:1}}
+.logo {
+  position:absolute;top:11%;left:50%;translate:-50% -50%;
+  width:min(85cqw,92cqh);text-align:center;filter:drop-shadow(0 3px 2px #090819);
+}
+#menu .logo h1 {margin:0;font-size:0}
+.logo img {display:block;width:100%;height:auto}
+.logo div {
+  margin-top:.55em;color:#ffd480;text-transform:uppercase;
+  font:800 min(3.2cqw,2.6cqh)/1.15 system-ui,sans-serif;letter-spacing:.16em;
+}
+#menu #heroPreview {position:absolute;width:min(56cqw,48cqh);aspect-ratio:1;bottom:21.5%;left:50%;translate:-50%;z-index:1}
+#menu #menuArt {width:100%;height:100%;max-height:none;background:none;border:none;box-shadow:none;touch-action:manipulation}
+#menu .shortcut,#menu nav button {flex-direction:column;gap:4px;font-size:clamp(12px,3.3vw,16px);text-shadow:0 2px 2px #090716}
+#menu .shortcut {position:absolute;top:51%;width:18%;z-index:1;text-shadow:0 2px 1px #080618,1px 0 3px #080618}
+#questsNav {left:2%}
+#dailyNav {right:2%}
+#menu nav i,.shortcut i {display:block;width:1em;height:1em;font-size:clamp(28px,5dvh,45px);background:url(./icons.svg) 0 center/600% 100%;filter:drop-shadow(0 3px 1px #100b24)}
+.shortcut i {font-size:min(12cqw,9cqh)}
+#menu #menuArmory i {background-position:20%}
+#menu #collectionNav i {background-position:40%}
+#menu #guideNav i {background-position:60%}
+#questsNav i {background-position:80%}
+#dailyNav i {background-position:100%}
+.shortcut.ready:after {content:"";position:absolute;top:0;right:15%;width:11px;height:11px;background:#ff3947;border:2px solid #ffe9ad;border-radius:50%}
+#dailyNav.ready i {animation:wiggle 4s infinite}
+@keyframes wiggle {85%,95%{rotate:0deg}88%{rotate:9deg}92%{rotate:-9deg}}
+#menu .actionDeck {position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.4cqh 3%;padding:0 0 3cqh;background:linear-gradient(transparent,#101328);z-index:2}
+.actionDeck p {position:absolute;bottom:120%;font-size:11px;background:#16172d}
+.record {width:100%;text-align:center;text-shadow:0 2px 3px #080718;font-size:clamp(13px,2.6cqh,20px)}
+.record strong {color:#ffdc70}
+#menu .launch {
+  position:relative;overflow:hidden;width:68%;height:10.5cqh;border:3px solid #ffeaa3;
+  background:linear-gradient(#fff398,#ffc239 44%,#ff9e17 46%,#ffba1b);
+  border-radius:18px;box-shadow:0 5px #a54a15,0 8px 0 #221126,0 10px 18px #08041f94;
+  color:#562310;text-shadow:0 2px #ffe483;font:1000 min(7.6cqw,5.7cqh)/1 system-ui;letter-spacing:.05em;text-transform:uppercase
+}
+#menu .launch:after {content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff9 50%,transparent 62%);animation:shine 5s infinite}
+@keyframes shine {0%,76%{translate:-110%}100%{translate:110%}}
+#menu #resumeRun {width:60%;font-size:min(6cqw,5cqh)}
+#menu .secondary {width:26%;background:#292c50;color:#fff;border:2px solid #8b90c3;text-shadow:none;font:800 14px system-ui;letter-spacing:0;text-transform:none;box-shadow:0 4px #111029}
+#menu .secondary:after {display:none}
+#menu nav {border-top:2px solid #aa895a;border-bottom:none;padding:clamp(6px,1.3dvh,15px) 0}
+#menu nav button {flex:1}
+#menu nav button+button {border-left:1px solid #ffffff1c;border-radius:0}
+.guideText {font-size:14px;line-height:1.55;text-align:left}
+#modal .guideText h2 {font-size:18px}
+#panel:not([hidden]) #modal {animation:appear .18s ease-out}
+@keyframes appear {from {opacity:0;transform:scale(.94)}}
+@media(max-height:530px){
+  .hudBar,#menu nav {padding:1px}
+  #menu nav button {flex-direction:row}
+  #menu nav i {font-size:20px}
+  #menu .actionDeck {gap:2px 3%;padding-bottom:8px}
+  #menu #heroPreview {bottom:27%;width:min(44cqw,41cqh)}
+}
+@media(prefers-reduced-motion:reduce){
+  #menu *,#menu *:before,#menu *:after,#panel #modal {animation:none!important;transition:none!important}
+}
+
+#modal[data-kind="guide"] #choices button {position:sticky;bottom:0}
+@media(max-height:440px) {
+  .cavern {background-color:#171936;background-repeat:no-repeat;background-size:min(100%,115dvh) 100%}
+  #menu .shortcut {top:48%;font-size:12px}
+  .shortcut i {font-size:28px}
+  #menu .logo div {font-size:2.4cqh}
+  .logo {width:86cqh}
+  #menu .actionDeck {justify-content:center;gap:2%}
+  .record {width:24%}
+  #menu .launch,#menu #resumeRun {width:43%}
+  #menu .secondary {width:24%}
+  #menu #heroPreview {bottom:22%}
+}

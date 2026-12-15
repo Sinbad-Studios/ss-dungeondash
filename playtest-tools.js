@@ -58,7 +58,7 @@ const testTools = (() => {
 
   function state() {
     return {
-      floor, seed, hearts: hp, shield, remainingMoves: limit - moves,
+      floor, seed, hearts: hp, shield, rerollsLeft, remainingMoves: limit - moves,
       blessings: build, profile: meta, testDate
     };
   }
@@ -86,6 +86,7 @@ const testTools = (() => {
     seed = before.seed;
     hp = before.hearts;
     shield = before.shield;
+    rerollsLeft = before.rerollsLeft;
     base = start.base;
     build = before.blessings;
     meta = before.profile;
@@ -114,8 +115,9 @@ const testTools = (() => {
   function startBoard(number, boardSeed, scenario) {
     floor = number;
     seed = boardSeed;
-    hp = scenario?.hp ?? 3;
-    shield = scenario?.shield ?? false;
+    hp = scenario?.hp ?? maxHearts();
+    shield = scenario?.shield ?? !!meta.helmet;
+    rerollsLeft = meta.amulet;
     build = {};
     base = 0;
     enterBoard();
@@ -146,7 +148,7 @@ const testTools = (() => {
 
   function showDaily() {
     daily();
-    $('choices').append(
+    $('hall').append(
       button('Advance one day', () => {
         const next = new Date((testDate || localDate()) + 'T12:00:00Z');
         next.setUTCDate(next.getUTCDate() + 1);
@@ -155,7 +157,7 @@ const testTools = (() => {
       }),
       button('Playtest Tools', open)
     );
-    $('modalText').textContent = 'Test date ' + (testDate || localDate()) + '. ' +
+    $('dailyReset').textContent = 'Test date ' + (testDate || localDate()) + '. ' +
       (startingPoint?.dailyScenario ? scenarios['Daily treasure across midnight'].instructions : 'One reward per calendar day.');
   }
 
@@ -197,12 +199,12 @@ const testTools = (() => {
   }
 
   function open() {
-    if (anim || victoryDelay) return;
+    if (anim || victoryDelay || won) return;
     debugActive = true;
     toolbar.hidden = false;
     refreshToolbar();
     const title = $('modalTitle').textContent;
-    const outcomeOpen = !$('panel').hidden && (title === 'Dungeon cleared!' || title === 'Expedition ended');
+    const outcomeOpen = !$('panel').hidden && title === 'Expedition ended';
     const previousOutcome = outcomeOpen && {
       title,
       text: $('modalText').textContent,
@@ -297,7 +299,7 @@ const testTools = (() => {
     let blade;
     if (canEdit) {
       const player = group('Player state and outcomes');
-      const hearts = liveNumber(player, 'Hearts', hp, 1, 3, value => { hp = value; });
+      const hearts = liveNumber(player, 'Hearts', hp, 1, maxHearts(), value => { hp = value; });
       const remaining = liveNumber(player, 'Moves left', limit - moves, 1, 9999, value => { limit = moves + value; });
       const shieldInput = field(player, 'Shield ready', 'checkbox', shield);
       shieldInput.oninput = () => {
@@ -366,7 +368,7 @@ const testTools = (() => {
     const profiles = {
       'Fresh player': {},
       'One kill from quest reward': {kills: 24},
-      'Maxed forge': {power: 3, coins: 1000},
+      'Maxed forge': {power: 3, armor: 3, boots: 3, ring: 3, amulet: 3, helmet: 1, coins: 1000},
       'One gold short of a hero': {coins: 59},
       'Hero purchase with gems': {gems: 10}
     };

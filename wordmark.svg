@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 418 58" fill-rule="evenodd">
+  <defs>
+    <path id="d" d="M0 0H24L33 9V35L24 44H0ZM11 10V34H19L22 31V13L19 10Z"/>
+    <path id="u" d="M0 0H11V31L14 34H19L22 31V0H33V36L25 44H8L0 36Z"/>
+    <path id="n" d="M0 44V0H11L23 23V0H33V44H22L10 21V44Z"/>
+    <path id="g" d="M8 0H32V10H14L11 13V31L14 34H22V27H17V18H33V44H8L0 36V8Z"/>
+    <path id="e" d="M0 0H29V10H11V17H26V26H11V34H29V44H0Z"/>
+    <path id="o" d="M8 0H25L33 8V36L25 44H8L0 36V8ZM14 10L11 13V31L14 34H19L22 31V13L19 10Z"/>
+    <path id="a" d="M0 44V8L8 0H25L33 8V44H22V31H11V44ZM11 21H22V12L20 10H13L11 12Z"/>
+    <path id="s" d="M8 0H31V10H12L11 11V16L26 18L32 24V37L25 44H0V34H20L21 33V28L6 26L0 20V8Z"/>
+    <path id="h" d="M0 0H11V16H22V0H33V44H22V26H11V44H0Z"/>
+    <g id="title">
+      <use href="#d"/><use href="#u" x="37"/><use href="#n" x="74"/>
+      <use href="#g" x="111"/><use href="#e" x="148"/><use href="#o" x="181"/><use href="#n" x="218"/>
+      <use href="#d" x="265"/><use href="#a" x="302"/><use href="#s" x="339"/><use href="#h" x="375"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round">
+    <use href="#title" y="4" stroke="#101426" stroke-width="8"/>
+    <use href="#title" stroke="#101426" stroke-width="8"/>
+    <use href="#title" y="4" fill="#8295af" stroke="#8295af" stroke-width="1.5"/>
+    <use href="#title" fill="#f3f7ee" stroke="#f3f7ee" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">
+<defs>
+ <linearGradient id="brick" x2="0" y2="1"><stop stop-color="#565982"/><stop offset=".12" stop-color="#393f65"/><stop offset="1" stop-color="#222641"/></linearGradient>
+</defs>
+<rect width="160" height="96" fill="#101225"/>
+<g fill="url(#brick)" stroke="#121426" stroke-width="3">
+ <rect x="-20" width="75" height="34" rx="5"/><rect x="55" width="85" height="34" rx="6"/><rect x="140" width="75" height="34" rx="5"/>
+ <rect x="-55" y="34" width="80" height="30" rx="5"/><rect x="25" y="34" width="80" height="30" rx="5"/><rect x="105" y="34" width="80" height="30" rx="5"/>
+ <rect x="-6" y="64" width="87" height="32" rx="6"/><rect x="81" y="64" width="73" height="32" rx="5"/><rect x="154" y="64" width="87" height="32" rx="6"/>
+</g>
+<path d="M111 1L100 13L106 18L98 28M31 66L39 72L32 84" fill="none" stroke="#171a32" stroke-width="3"/>
+<path stroke="#70729f" stroke-width="2" d="M62 6H94M31 40H53M95 70H138"/>
+</svg>

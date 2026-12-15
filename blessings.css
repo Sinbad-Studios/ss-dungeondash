@@ -1,0 +1,138 @@
+#panel:has(#blessingPicker) {padding-inline:6px;background:#080a1dc9}
+#hall:has(#blessingPicker) {
+  width:min(100%,560px);padding:clamp(12px,3vw,22px) clamp(7px,2.4vw,18px) 19px;
+  background:radial-gradient(ellipse at 50% 0,#594586,#272944 53%,#151930);
+  --space:clamp(12px,2.5dvh,23px);
+}
+#hall:has(#blessingPicker) .balances {display:none}
+#hall:has(#blessingPicker) .hallTop {justify-content:center;padding:4px 0 0}
+#hall:has(#blessingPicker) h2 {font-size:clamp(21px,6.5vw,30px);outline:none}
+.blessingPrompt {display:grid;gap:4px;margin:14px 0 var(--space);font-size:14px}
+.blessingPrompt strong {color:#ffdb82}
+.blessingPrompt span {color:#d6d9f4;font-weight:650;font-size:13px}
+.blessingCards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.8vw,12px)}
+[data-boon=blade] {--glow:#8cd6ff}
+[data-boon=blast] {--glow:#ff9357}
+[data-boon=fortune] {--glow:#ffd466}
+[data-boon=combo] {--glow:#ff8378}
+[data-boon=swift] {--glow:#6cecd3}
+[data-boon=heal] {--glow:#ff91ba}
+[data-boon=heal] i {
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23ff597b' stroke='%23191a36' stroke-width='3' d='M24 44L6 26C-5 12 12 -2 24 11C36 -2 53 12 42 26Z'/%3E%3Cpath stroke='white' stroke-width='5' d='M24 14V32M15 23H33'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#hall .blessingCards button {
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  padding:clamp(14px,2.6dvh,24px) 3px 12px;
+  background:radial-gradient(ellipse 100% 48% at 50% 18%,color-mix(in srgb,var(--glow) 39%,#202039),transparent),#141a35;
+  border-color:color-mix(in srgb,var(--glow) 60%,#282645);
+  box-shadow:inset 0 2px #ffffff22,0 4px #0e1228;
+  transition:translate .16s,box-shadow .16s;
+}
+#hall .blessingCards button[aria-pressed=true] {
+  translate:0 -5px;border-color:#ffdf7d;
+  box-shadow:0 4px #935821,inset 0 0 18px #ffbe4338,0 0 12px #ffd44d44;
+}
+.blessingCards i {
+  width:clamp(50px,16vw,88px);aspect-ratio:1;filter:drop-shadow(0 4px 1px #0d10257a);
+}
+.blessingCopy {display:flex;flex-direction:column;align-items:center;width:100%;flex:1}
+.blessingCopy small {
+  margin:10px 0 6px;padding:3px 5px;background:#10142cb0;border-radius:6px;
+  color:var(--glow);font:850 clamp(10px,2.8vw,12px)/1.2 system-ui;letter-spacing:0;text-transform:uppercase;
+}
+.blessingCopy strong {
+  display:grid;align-items:center;min-height:2.35em;text-wrap:balance;
+  color:#fff6e3;font:900 clamp(13px,3.65vw,18px)/1.1 system-ui;letter-spacing:-.03em;
+}
+.blessingCopy span {
+  flex:1;display:grid;place-items:center;text-wrap:balance;
+  width:92%;border-top:1px solid #ffffff26;margin:8px 0;padding-top:8px;
+  color:#dfe5fb;font:600 clamp(12px,3.3vw,15px)/1.22 system-ui;
+}
+.blessingCopy b {font:900 clamp(13px,3.7vw,18px)/1.25 system-ui;color:var(--glow);white-space:nowrap}
+[aria-pressed=true] .pickMark {
+  position:absolute;right:-3px;top:-6px;background:#ffda6c;border:2px solid #fff0af;
+  border-radius:50%;display:grid;place-items:center;width:23px;height:23px;color:#402310;
+}
+[aria-pressed=true] .pickMark:before {content:"✓";font:bold 15px/1 system-ui}
+#hall #rollBlessings {
+  margin-top:var(--space);width:100%;display:flex;justify-content:center;align-items:center;
+  background:#191c38;border:1px solid #7565a0;color:#ede1ff;gap:8px;
+}
+#rollBlessings span {font-size:23px;color:#d3aaff}
+#rollBlessings small {font:650 13px system-ui;color:#c9c4eb;letter-spacing:0;text-transform:none}
+#hall #rollBlessings:disabled {opacity:.65}
+#hall #takeBlessing {margin-top:var(--space)}
+@media(max-height:500px) and (orientation:landscape) {
+  #hall:has(#blessingPicker) {width:min(100%,740px);padding:6px 10px 12px}
+  #hall:has(#blessingPicker) h2 {font-size:19px}
+  #blessingPicker {display:flex;flex-wrap:wrap;gap:7px}
+  .blessingPrompt {width:100%;display:flex;justify-content:center;gap:12px;margin:5px 0 2px;font-size:12px}
+  .blessingCards {width:100%}
+  #hall .blessingCards button {padding:6px 3px}
+  .blessingCards i {width:38px}
+  .blessingCopy small {margin:3px 0;font-size:10px}
+  .blessingCopy strong {font-size:14px;min-height:0}
+  .blessingCopy span {margin:3px 0;padding-top:3px;font-size:12px}
+  .blessingCopy b {font-size:14px}
+  #hall #rollBlessings {width:43%;font-size:13px;gap:4px}
+  #hall #takeBlessing,#hall #rollBlessings {margin-top:0}
+  #hall #takeBlessing {font-size:15px}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blessingCards {perspective:850px}
+  .blessingCards button {
+    --delay:0ms;
+    animation:dealBlessing 350ms cubic-bezier(.2,.8,.3,1) var(--delay) backwards;
+  }
+  .blessingCards button:nth-child(2) {--delay:55ms}
+  .blessingCards button:nth-child(3) {--delay:110ms}
+  .rerolled .blessingCards button {animation-name:turnBlessing}
+  .rerolled #rollBlessings span {animation:spinRune .42s ease-out}
+  .blessingCards [aria-pressed=true] i {animation:blessingPulse .32s ease-out}
+  .blessingCards [aria-pressed=true] .pickMark {animation:markBlessing .24s ease-out}
+  #takeBlessing:enabled {animation:readyBlessing .32s ease-out}
+  .committing .blessingCards button {animation:releaseBlessing .26s ease-in forwards}
+  .committing .blessingCards [aria-pressed=true] {
+    z-index:1;animation:blessingTaken .36s ease-in-out forwards;
+  }
+  .committing [aria-pressed=true] i:after {
+    content:"";display:block;width:100%;height:100%;border-radius:50%;
+    background:radial-gradient(circle,#fffbd9 5%,#ffe59588 35%,transparent 70%);
+    animation:blessingFlare .34s ease-out forwards;
+  }
+  .committing #takeBlessing,.committing #rollBlessings {opacity:.55;transition:opacity .18s}
+}
+@keyframes dealBlessing {
+  from {opacity:0;transform:translateY(22px) rotateX(-14deg) scale(.93)}
+  70% {opacity:1;transform:translateY(-3px)}
+  to {transform:none}
+}
+@keyframes turnBlessing {
+  from {opacity:0;transform:rotateY(-82deg)}
+  70% {opacity:1;transform:rotateY(6deg)}
+  to {transform:none}
+}
+@keyframes spinRune {from {transform:rotate(-360deg)}}
+@keyframes blessingPulse {
+  45% {transform:scale(1.17);filter:drop-shadow(0 0 9px #ffdc65)}
+}
+@keyframes markBlessing {
+  from {transform:scale(.2)}
+  70% {transform:scale(1.25)}
+}
+@keyframes readyBlessing {40% {filter:brightness(1.25)}}
+@keyframes releaseBlessing {to {opacity:.12;transform:translateY(10px) scale(.95)}}
+@keyframes blessingTaken {
+  45% {transform:scale(1.055);filter:brightness(1.3);box-shadow:0 0 22px #ffd778a8}
+  to {transform:translateY(-10px) scale(.98);opacity:.15}
+}
+@keyframes blessingFlare {
+  from {transform:scale(.2);opacity:0}
+  40% {opacity:1}
+  to {transform:scale(2.3);opacity:0}
+}
+@media (prefers-reduced-motion: reduce) {
+  #hall .blessingCards button {transition:none;translate:none}
+}

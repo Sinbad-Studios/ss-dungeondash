@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" stroke="#101227" stroke-width="2.5" stroke-linejoin="round">
+<style>#skull {display:none} #skull:target {display:inline} #skull:target + g {display:none}</style>
+<g id="skull">
+<path fill="#f4dfcb" d="M7 28Q1 27 2 17Q3 3 20 3T38 17Q39 27 33 28L31 37H9Z"/>
+<path fill="#372944" d="M8 15L17 19Q17 26 10 24Q6 23 8 15ZM32 15L23 19Q23 26 30 24Q34 23 32 15Z"/>
+<path d="M16 37V31M24 37V31"/>
+</g>
+<g>
+<path fill="#919bc3" d="M2 37V18A18 16 0 0 1 38 18V37Z"/>
+<path fill="#8755db" d="M11 37V19A9 9 0 0 1 29 19V37Z"/>
+<path d="M2 19H11M29 19H38M2 28H11M29 28H38M7 7L13 13M33 7L27 13"/>
+<path fill="#ffce65" d="M14 2H26L24 10L20 13L16 10Z"/>
+<path stroke="#e0a9ff" d="M16 32V21Q16 15 21 15"/>
+</g></svg>
