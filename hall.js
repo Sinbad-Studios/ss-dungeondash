@@ -24,7 +24,7 @@ function openHall(title, content, {mandatory=false}={}) {
   hall.innerHTML = `
     <div class="hallTop">
       <h2 id="hallTitle" tabindex="-1">${title}</h2>
-      ${mandatory ? '' : '<button id="hallClose" aria-label="Close">×</button>'}
+      ${mandatory ? '' : '<button id="hallClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button>'}
     </div>
     <div class="balances">${rewardBalances()}</div>
     ${content}`;
@@ -41,8 +41,9 @@ function openHall(title, content, {mandatory=false}={}) {
   try {
     for (const canvas of hall.querySelectorAll('canvas')) {
       g = canvas.getContext('2d');
-      g.translate(81,82);
-      g.scale(2.8,2.8);
+      const premium = costumes[canvas.dataset.skin];
+      g.translate(81,premium?94:82);
+      g.scale(premium?2.45:2.8,premium?2.45:2.8);
       hero(0,canvas.dataset.skin);
     }
   } finally { g = old; }
@@ -59,19 +60,19 @@ function heroes() {
       <button data-name="${name}" style="--tint:${skins[name]}">
         ${miniature(name)}
         <strong>${name}</strong>
-        <span>${name===meta.skin?'Equipped':meta.owned.includes(name)?'Owned':'Locked'}</span>
+        <span>${!wardrobe.equipped&&name===meta.skin?'Equipped':meta.owned.includes(name)?'Owned':'Locked'}</span>
       </button>`).join('')}
     </div>
     <div id="equipActions"></div>`);
   const cards = $('hall').querySelectorAll('[data-name]');
   function select(name) {
     const owned = meta.owned.includes(name);
-    const active = name === meta.skin;
+    const active = !wardrobe.equipped && name === meta.skin;
     for (const card of cards) card.setAttribute('aria-pressed',card.dataset.name === name);
     const actions = $('equipActions');
     actions.replaceChildren();
     const caption = document.createElement('p');
-    caption.textContent = owned ? 'Armor colors are cosmetic.' : 'Unlock and equip ' + name;
+    caption.textContent = traits[name]+' Applies next run.';
     actions.append(caption);
     function option(label, currency, cost=0) {
       const button = document.createElement('button');
@@ -84,6 +85,8 @@ function heroes() {
           meta[currency] -= cost;
           meta.owned.push(name);
         }
+        wardrobe.equipped='';
+        saveWardrobe();
         meta.skin = name;
         save();
         hud();
@@ -117,7 +120,7 @@ function armory() {
   openHall('Armory',`
     <div class="gearGrid">
       <button id="armorLink" aria-label="Choose hero">
-        ${miniature(meta.skin)}<strong>${meta.skin}</strong><span>Heroes ›</span>
+        ${miniature(wardrobe.equipped||meta.skin)}<strong>${wardrobe.equipped||meta.skin}</strong><span>Heroes ›</span>
       </button>
       ${equipment.map(item => `
         <button data-gear="${item.key}">
@@ -170,11 +173,12 @@ function collection() {
     ['Floors cleared',meta.clears],['Monsters defeated',meta.kills]];
   openHall('Collection',`
     <div class="levelPanel">
-      ${miniature(meta.skin)}
+      ${miniature(wardrobe.equipped||meta.skin)}
       <div>Level ${1+Math.floor(meta.xp/250)} <span>${xp} / 250 XP</span>
         <div class="levelBar"><i style="width:${xp/2.5}%"></i></div>
       </div>
     </div>
+    <p>Earn 25 gold per level and 2 gems every fifth level.</p>
     <dl class="recordsList">${records.map(([label,value])=>`
       <div><dt>${label}</dt><dd>${value.toLocaleString()}</dd></div>`).join('')}
     </dl>

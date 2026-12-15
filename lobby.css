@@ -26,10 +26,10 @@ body:has(#menu:not([hidden])) {padding:0;background:#0e1022}
 #xpFill {display:block;height:100%;background:linear-gradient(#adff85,#43c875)}
 .wallet {display:flex;align-items:center;gap:5px;background:#0e1126;border:1px solid #53577b;border-radius:25px;padding:6px 10px 6px 5px;min-width:19%}
 .wallet b {font-size:14px}
-.wallet i {width:19px;height:19px;border-radius:50%;background:#e88b16;border:3px solid #ffdb55;box-shadow:inset 2px 2px #bf651b,0 2px #9d5016}
-.wallet i:after {content:"";display:block;margin:3px auto;width:4px;height:8px;background:#fff397;transform:skew(-10deg)}
-.wallet+.wallet i {background:conic-gradient(#cbffff,#4cf,#2578d9,#91fbff,#cbffff);clip-path:polygon(20% 5%,80% 5%,100% 40%,50% 100%,0 40%);border:none}
-.wallet+.wallet i:after {display:none}
+.wallet i, .currencyFlight {width:19px;height:19px;border-radius:50%;background:#e88b16;border:3px solid #ffdb55;box-shadow:inset 2px 2px #bf651b,0 2px #9d5016}
+.wallet i:after, .currencyFlight:after {content:"";display:block;margin:3px auto;width:4px;height:8px;background:#fff397;transform:skew(-10deg)}
+.wallet+.wallet i, .currencyFlight.gem {background:conic-gradient(#cbffff,#4cf,#2578d9,#91fbff,#cbffff);clip-path:polygon(20% 5%,80% 5%,100% 40%,50% 100%,0 40%);border:none}
+.wallet+.wallet i:after, .currencyFlight.gem:after {display:none}
 #menu #settings {width:44px;font: bold 27px system-ui;color:#d3e5ff}
 .cavern {position:relative;container-type:size;background:url(./cavern.svg) center/100% 100%}
 .cavern:before,.cavern:after {content:"";position:absolute;inset:0;pointer-events:none}

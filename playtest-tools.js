@@ -58,7 +58,7 @@ const testTools = (() => {
 
   function state() {
     return {
-      floor, seed, hearts: hp, shield, rerollsLeft, remainingMoves: limit - moves,
+      floor, seed, runRewards, hearts: hp, shield, rerollsLeft, remainingMoves: limit - moves,
       blessings: build, profile: meta, testDate
     };
   }
@@ -82,6 +82,7 @@ const testTools = (() => {
     if (!startingPoint) return;
     const start = structuredClone(startingPoint);
     const before = start.state;
+    runRewards = before.runRewards;
     floor = before.floor;
     seed = before.seed;
     hp = before.hearts;
@@ -113,6 +114,7 @@ const testTools = (() => {
   }
 
   function startBoard(number, boardSeed, scenario) {
+    runRewards = freshRunRewards();
     floor = number;
     seed = boardSeed;
     hp = scenario?.hp ?? maxHearts();

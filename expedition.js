@@ -3,11 +3,14 @@ $('build').onclick = () => {
   const active = upgrades.filter(u => rank(u.id));
   openHall('This run', `
     <dl class="recordsList">
-      <div><dt>Blade damage</dt><dd>${1+meta.power+rank('blade')}</dd></div>
+      <div><dt>Blade damage</dt><dd>${bladePower()}</dd></div>
       <div><dt>Shield</dt><dd>${shield?'Ready':'None'}</dd></div>
       <div><dt>Monsters defeated</dt><dd>${initial-enemies.length} / ${initial}</dd></div>
-      <div><dt>Blessing rerolls</dt><dd>${rerollsLeft}</dd></div>
+      <div><dt>Free rerolls</dt><dd>${rerollsLeft}</dd></div>
+      <div><dt>Test ad rerolls</dt><dd>${adRerollLimit-runRewards.adRerolls}</dd></div>
     </dl>
+    <p>${journey.hero||meta.skin} · ${traits[journey.hero||meta.skin]}</p>
+    ${activeLinks()}
     <h3>Active blessings</h3>
     ${active.length ? active.map(u => `<p class="blessingInfo"><strong>${u.name} · Lv. ${rank(u.id)}</strong>${u.desc}</p>`).join('') : '<p>Clear a floor to choose a blessing.</p>'}
     <button class="hallAction" id="returnToFloor">Back to floor</button>`);
@@ -74,7 +77,7 @@ function prepareRoom() {
   }
   clearTimeout(messageTimeout);
   $('dashMessage').textContent = '';
-  if (!inMenu && floor%5===0) showDashMessage('Elite floor '+floor);
+  if (!inMenu && floor%5===0) showDashMessage(floor%10===0?chapters[chapterIndex()][1]:'Elite floor '+floor);
 }
 
 function drawKnight(t) {
@@ -140,14 +143,9 @@ function celebrateCombo(n) {
 function flyGold(item) {
   if (reducedMotion.matches) return;
   const [x,y]=center(item.x,item.y);
-  const rect=c.getBoundingClientRect(),dest=$('coins').getBoundingClientRect();
-  const coin=document.createElement('i');
-  coin.className='flyingCoin';
-  $('game').append(coin);
-  coin.animate([
-    {left:rect.left+x*rect.width/c.width+'px',top:rect.top+y*rect.height/c.height+'px'},
-    {left:dest.left+'px',top:dest.top+'px',scale:'.65'}
-  ],{duration:440,easing:'ease-in'}).onfinish=()=>coin.remove();
+  const rect=c.getBoundingClientRect();
+  currencyTrail({x:rect.left+x*rect.width/c.width,y:rect.top+y*rect.height/c.height},
+    $('coins').parentElement.querySelector('i'),5);
 }
 
 function updateExpedition() {
@@ -168,7 +166,7 @@ function updateExpedition() {
   for (const u of upgrades.filter(u=>rank(u.id))) {
     const button=document.createElement('button');
     button.dataset.boon=u.id;
-    button.innerHTML='<i></i><span>'+rank(u.id)+'</span>';
+    button.innerHTML=blessingArt(u.id)+'<span>'+rank(u.id)+'</span>';
     button.setAttribute('aria-label',u.name+' level '+rank(u.id));
     button.onclick=()=>{
       if(anim||victoryDelay) return;

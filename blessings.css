@@ -36,6 +36,9 @@
   width:clamp(50px,16vw,88px);aspect-ratio:1;filter:drop-shadow(0 4px 1px #0d10257a);
 }
 .blessingCopy {display:flex;flex-direction:column;align-items:center;width:100%;flex:1}
+.blessingCards:has([data-synergy]) .blessingCopy small {
+  display:grid;place-items:center;min-height:calc(2.4em + 6px);
+}
 .blessingCopy small {
   margin:10px 0 6px;padding:3px 5px;background:#10142cb0;border-radius:6px;
   color:var(--glow);font:850 clamp(10px,2.8vw,12px)/1.2 system-ui;letter-spacing:0;text-transform:uppercase;
@@ -63,6 +66,10 @@
 #rollBlessings small {font:650 13px system-ui;color:#c9c4eb;letter-spacing:0;text-transform:none}
 #hall #rollBlessings:disabled {opacity:.65}
 #hall #takeBlessing {margin-top:var(--space)}
+@media(max-height:600px) and (orientation:portrait) {
+  .blessingPrompt {margin:5px 0 7px;gap:2px}
+  .blessingCopy small {margin:5px 0 3px}
+}
 @media(max-height:500px) and (orientation:landscape) {
   #hall:has(#blessingPicker) {width:min(100%,740px);padding:6px 10px 12px}
   #hall:has(#blessingPicker) h2 {font-size:19px}

@@ -1,0 +1,49 @@
+#menu #shopNav i {
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke='%231a1730' stroke-width='2.6' stroke-linejoin='round'%3E%3Cpath fill='%23ffcc68' d='M7 15H41V43H7Z'/%3E%3Cpath fill='%23575d89' d='M14 26H24V43H14ZM29 26H36V33H29Z'/%3E%3Cpath fill='%23f36957' d='M8 5H40L45 18Q41 25 34 20Q29 25 24 20Q19 25 14 20Q6 25 3 18Z'/%3E%3Cpath fill='%23fff2c6' stroke='none' d='M14 7H20L18 20L11 18ZM28 7H34L37 19L30 20Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#menu nav button {min-width:0;font-size:clamp(11px,3.1vw,15px)}
+@media(max-height:530px) {#menu nav button {flex-direction:column;font-size:11px}}
+#hall .shopList {display:grid;gap:12px}
+#hall .shopList button {
+  display:grid;grid-template-columns:28% 1fr auto;gap:6px;align-items:center;
+  padding:12px 8px;background:radial-gradient(circle at 15% 50%,var(--tint),transparent 32%),#191e37;
+  text-align:left;font-size:clamp(13px,3.7vw,17px);
+}
+.shopList canvas {width:100%;height:auto}
+.shopList span {color:#ffdb82;font-size:13px}
+#hall .simOption,#simulation button {
+  width:100%;padding:10px 8px;min-height:46px;display:block;
+  border-radius:13px;background:#29345a;color:#f5f4ff;font:800 15px system-ui;
+  border:2px solid #606890;margin-top:12px;cursor:pointer;
+}
+#hall .simOption:disabled {color:#acb8d3;border-color:#414968;background:#202644;cursor:default}
+#hall .rewardBox {
+  margin:12px 0;padding:16px 9px;background:radial-gradient(ellipse at top,#4d3b81,#171931);
+  border:1px solid #7364a0;border-radius:15px;
+}
+.rewardBox strong {display:block;font-size:20px;color:#ffdc80}
+#hall .rewardBox p {margin:6px 0 0}
+#hall #again {margin-top:12px}
+#hall #exitResults,#hall #endExpedition,#simulation #failSimulation {border:none;box-shadow:none;background:transparent}
+#simulation {
+  width:min(90vw,345px);max-height:90dvh;text-align:center;overflow:auto;color:#fff6de;
+  padding:21px;border:2px solid #c59b5d;border-radius:21px;
+  background:linear-gradient(#393966,#161931);box-shadow:0 5px 0 #0b0e23;
+  font:650 15px/1.4 system-ui;
+}
+#simulation::backdrop {background:#080921dd;backdrop-filter:blur(5px)}
+#simulation small {color:#9ae4ff;letter-spacing:.11em;font-weight:900;text-transform:uppercase}
+#simulation h2 {margin:6px 0;font-weight:950;color:#ffdf9e}
+#simulation p {margin:8px 0}
+#simulation [role=status] {color:#ccd4f2;font-size:13px}
+#simulation .paidAction {
+  background:linear-gradient(#fff396,#ffb328);color:#492107;
+  border:2px solid #ffe8a4;box-shadow:0 4px #a64f19;
+}
+#simulation #failSimulation {font-size:13px;color:#c5cae5}
+#simulation [hidden] {display:none!important}
+@media(max-height:630px) {
+  #hall:has(#dailyBonus) .treasureIcon {width:86px}
+  #hall:has(#dailyBonus) .treasureStage {padding:12px 4px}
+  #hall:has(#dailyBonus) .hallTop h2 {font-size:20px}
+}

@@ -6,7 +6,7 @@ const currencyFormat = new Intl.NumberFormat('en',{notation:'compact',maximumFra
 function updateMenu() {
   $('playerLevel').textContent = 'Lv. ' + (1 + Math.floor(meta.xp/250));
   $('xpFill').style.width = meta.xp%250 / 2.5 + '%';
-  $('profile').ariaLabel = meta.skin + ', ' + $('playerLevel').textContent + ', ' + meta.xp%250 + ' / 250 XP. Open collection';
+  $('profile').ariaLabel = (wardrobe.equipped||meta.skin) + ', ' + $('playerLevel').textContent + ', ' + meta.xp%250 + ' / 250 XP. Open collection';
   for (const [id,n] of [['menuGold',meta.coins],['menuGems',meta.gems]]) {
     setCounter(id,n>=10000 ? currencyFormat.format(n) : n);
     $(id).title = String(n);
@@ -23,7 +23,8 @@ function updateMenu() {
   g.save();
   g.clearRect(0,0,90,90);
   g.translate(45,60);
-  g.scale(2,2);
+  const zoom = wardrobe.equipped ? 1.6 : 2;
+  g.scale(zoom,zoom);
   hero(0);
   g.restore();
   g = old;

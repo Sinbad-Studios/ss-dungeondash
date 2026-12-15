@@ -179,7 +179,11 @@ body:has(#playScreen:not([hidden])) {padding:0;background:#0d1021}
   font:1000 clamp(18px,5vw,28px) system-ui;color:#ffde7f;text-shadow:0 3px #812e1b;
   text-transform:uppercase;-webkit-text-stroke:4px #241329;paint-order:stroke fill;
 }
-.flyingCoin {position:fixed;pointer-events:none;z-index:9;width:18px;height:18px;background:#ffab21;border:3px solid #ffe775;box-shadow:0 0 10px #ffdc77;border-radius:50%}
+.currencyFlight {
+  position:fixed;left:0;top:0;pointer-events:none;z-index:1000;
+  box-sizing:border-box;filter:drop-shadow(0 0 4px #ffd351aa);
+}
+.currencyFlight.gem {filter:drop-shadow(0 0 4px #60dcff)}
 @media(max-height:720px){
   #hall .preferences {gap:7px;margin-top:0}
   #hall .prefList button {min-height:44px}

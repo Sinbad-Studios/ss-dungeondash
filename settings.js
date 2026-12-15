@@ -48,7 +48,7 @@ function settingsMenu() {
         <button id="backToLobby">Main menu</button>
         <button id="replaceRun">New run</button>
       </div>`:''}
-      <button id="openTools">Playtest Tools <span>›</span></button>
+      ${testMode?'<button id="openTools">Playtest Tools <span>›</span></button>':''}
     </div>`);
   $('hall').querySelector('.balances').hidden = true;
   for (const [key] of preferences) {
@@ -61,7 +61,7 @@ function settingsMenu() {
     };
   }
   syncPreferences();
-  $('openTools').onclick = () => testTools.open();
+  if(testMode) $('openTools').onclick = () => testTools.open();
   if (!paused) return;
   $('continueGame').onclick = closeModal;
   $('backToLobby').onclick = showMenu;

@@ -1,0 +1,60 @@
+#hall:has(#store) .hallTop {padding-top:clamp(12px,4vw,22px)}
+#hall:has(#store) {--gap:clamp(9px,1.6dvh,14px)}
+#store {text-align:left}
+.storeTabs {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#hall .storeTabs button {font-size:14px}
+#hall .storeTabs [aria-pressed=true] {border-color:#ffd773;color:#ffe9a3;background:linear-gradient(#625076,#302849);box-shadow:0 3px #a8662a}
+.storeNotice {font-size:12px;color:#c7d4ed;text-align:center;padding:12px 0 10px}
+#hall #starterPack {
+  display:grid;align-items:center;grid-template-columns:27% 1fr auto;gap:6px;
+  width:100%;padding:12px 9px;border-color:#e1b05e;text-align:left;
+  background:radial-gradient(ellipse at 10% 55%,#b97235,transparent 41%),linear-gradient(115deg,#653a56,#352659);
+}
+#starterPack span {font-size:12px;color:#fff1d3;line-height:1.45}
+#starterPack strong {display:block;font-size:17px;color:#fff}
+#starterPack small {color:#ffdf8e;font-size:10px;letter-spacing:.05em}
+#store b {
+  display:block;font:900 13px/1.1 system-ui;text-align:center;
+  border-radius:8px;padding:7px 9px;background:linear-gradient(#ffe882,#ffac22);color:#532710;box-shadow:0 2px #a55216
+}
+#hall #store button:disabled {border-color:#4a5678;cursor:default}
+#store button:disabled b {background:#283552;color:#a4e5be;box-shadow:none}
+.offersHeading {display:flex;align-items:center;justify-content:space-between;margin:18px 0 9px;color:#ffdd98}
+#shopClock {color:#d5def0;font:650 12px system-ui;font-variant-numeric:tabular-nums}
+.dailyGrid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#hall .dailyGrid button,#hall .gemGrid button {
+  display:grid;align-items:center;background:linear-gradient(145deg,#384168,#151a35);border:1px solid #67739a;
+}
+#hall .dailyGrid button {justify-items:center;gap:4px;padding:9px 3px}
+.dailyGrid strong {font-size:14px}
+.dailyGrid span {font-size:12px;color:#aee4ff}
+.dailyGrid i,.gemGrid i {display:block;width:clamp(36px,6dvh,54px);aspect-ratio:1;background:url(./shop-gems.svg) 0 center/500% 100%}
+[data-offer=free] i {background:url(./icons.svg) 100% center/600% 100%}
+[data-offer=trade] i {background:url(./boons.svg) 33.333% center/400% 100%}
+[data-offer=bundle] i,[data-pack="2"] i {background-position:50%}
+[data-pack="1"] i {background-position:25%}
+[data-pack="3"] i {background-position:75%}
+[data-pack="4"] i {background-position:100%}
+.gemGrid {display:grid;gap:var(--gap)}
+#hall .gemGrid button {grid-template-columns:auto 1fr auto;padding:8px 12px;gap:12px;text-align:left}
+.gemGrid span {font-size:12px;color:#c4d2ed}
+.gemGrid strong {display:block;color:#97e5ff;font-size:17px}
+#hall .shopList button {padding:8px;gap:3px}
+@media(max-height:710px),(max-width:350px) {
+  #hall:has(#store) {padding:0 10px 10px;--gap:7px}
+  #hall:has(#store) .hallTop {padding:10px 0 8px}
+  #hall:has(#store) .balances {margin-top:0}
+  #hall:has(#store) .wallet {padding-block:3px}
+  .storeNotice {padding:8px 0 6px;font-size:11px}
+  #hall #starterPack {padding:5px;grid-template-columns:23% 1fr auto}
+  #starterPack span {font-size:11px;line-height:1.25}
+  #starterPack strong {font-size:15px}
+  #store b {padding:5px 7px;font-size:12px}
+  .offersHeading {margin:10px 0 6px}
+  .dailyGrid {gap:7px}
+  #hall .dailyGrid button {padding:5px 2px;gap:2px}
+  .dailyGrid i {width:30px}
+  .dailyGrid span {font-size:11px}
+  #hall .gemGrid button {padding:7px 10px}
+  #hall .shopList button {padding:5px;grid-template-columns:23% 1fr auto}
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64" stroke="#14182f" stroke-width="3" stroke-linejoin="round">
+<defs>
+  <g id="gem">
+    <path fill="#40c5ff" d="M2 12L10 2H30L38 12L20 35Z"/>
+    <path fill="#216ee5" stroke="none" d="M5 13H35L20 32Z"/>
+    <path fill="#84f3ff" stroke="none" d="M10 12L17 4H23L29 12L20 32Z"/>
+    <path fill="none" stroke="#eaffff" stroke-width="2" d="M7 12H32M14 5L10 10"/>
+  </g>
+  <g id="chest" fill="#ffb73d">
+    <path fill="#a84339" d="M6 29V11Q6 4 13 4H51Q58 4 58 11V29Z"/>
+    <path d="M4 27H60L57 57H7Z"/>
+    <path fill="#9a4936" d="M14 34H50V51H14Z"/>
+    <path d="M25 31H39V44L32 48L25 44Z"/>
+    <path d="M32 35V41"/>
+  </g>
+</defs>
+<use href="#gem" transform="translate(5 9) scale(1.35)"/>
+<use href="#gem" transform="translate(65 21) scale(.82)"/>
+<use href="#gem" transform="translate(94 24) scale(.84)"/>
+<use href="#gem" transform="translate(76 8)"/>
+<g transform="translate(128)">
+ <use href="#chest"/><use href="#gem" transform="translate(7 13) scale(.65)"/><use href="#gem" transform="translate(30 12) scale(.7)"/><use href="#gem" transform="translate(17 3) scale(.75)"/>
+</g>
+<g transform="translate(192)">
+ <rect x="7" y="5" width="50" height="54" rx="9" fill="#9078d4"/>
+ <rect x="13" y="11" width="38" height="42" rx="5" fill="#443978"/>
+ <use href="#gem" transform="translate(12 15)"/>
+ <path stroke="#ffde88" d="M6 16V26M6 38V48M57 16V26M57 38V48"/>
+</g>
+<g transform="translate(256)">
+ <path fill="#ffdf61" d="M4 6L20 20L32 3L44 20L60 6L53 43H11Z"/>
+ <use href="#gem" transform="translate(3 24) scale(.86)"/><use href="#gem" transform="translate(27 25) scale(.9)"/>
+ <use href="#gem" transform="translate(12 12)"/>
+</g></svg>
