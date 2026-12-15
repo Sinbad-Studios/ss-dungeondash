@@ -48,7 +48,7 @@ function settingsMenu() {
         <button id="backToLobby">Main menu</button>
         <button id="replaceRun">New run</button>
       </div>`:''}
-      ${testMode?'<button id="openTools">Playtest Tools <span>›</span></button>':''}
+      <button id="openTools">Playtest Tools <span>›</span></button>
     </div>`);
   $('hall').querySelector('.balances').hidden = true;
   for (const [key] of preferences) {
@@ -61,7 +61,7 @@ function settingsMenu() {
     };
   }
   syncPreferences();
-  if(testMode) $('openTools').onclick = () => testTools.open();
+  $('openTools').onclick = () => testTools.open();
   if (!paused) return;
   $('continueGame').onclick = closeModal;
   $('backToLobby').onclick = showMenu;
@@ -78,5 +78,31 @@ function settingsMenu() {
     $('hall').onkeydown = e => {
       if (e.key==='Escape') settingsMenu();
     };
+  };
+}
+
+function confirmGameReset(back) {
+  openHall('Reset game?', `
+    <p>This permanently erases your ${testMode ? 'playtest' : 'regular'} profile on this device, including your current run, progress, currency, upgrades, outfits and settings.</p>
+    <p>Your ${testMode ? 'regular' : 'playtest'} profile will stay unchanged.</p>
+    <div class="runLinks">
+      <button id="cancelReset">Cancel</button>
+      <button id="confirmReset">Erase save</button>
+    </div>
+    <p id="resetError" role="alert"></p>`);
+  $('hall').querySelector('.balances').hidden = true;
+  $('cancelReset').onclick = $('hallClose').onclick = back;
+  $('hall').onkeydown = e => {
+    if (e.key === 'Escape') back();
+  };
+  $('confirmReset').onclick = () => {
+    try {
+      localStorage.removeItem(wardrobeKey);
+      localStorage.removeItem(SAVE);
+    } catch {
+      $('resetError').textContent = 'Could not clear the save. Check browser storage permissions and try again.';
+      return;
+    }
+    location.reload();
   };
 }

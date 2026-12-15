@@ -213,20 +213,34 @@ const testTools = (() => {
       kind: $('modal').dataset.kind,
       choices: [...$('choices').childNodes]
     };
-    modal('Playtest Tools', testMode ? 'Edits take effect immediately in the sandbox.' :
-      'Edits take effect immediately. Currency and permanent upgrades are saved to your regular profile.', []);
+    modal('Playtest Tools', testMode ? 'Changes stay in your test profile.' :
+      'Currency and upgrades save immediately.', []);
     $('modal').dataset.kind = 'playtest';
+    const badge = element('span', testMode ? 'Sandbox' : 'Regular profile');
+    badge.className = testMode ? 'toolBadge sandbox' : 'toolBadge';
+    $('modalText').prepend(badge);
     const content = $('choices');
     const status = element('p');
     status.setAttribute('role', 'status');
     const canEdit = !inMenu && !won && !failed;
 
-    function group(title) {
+    const sections = element('div');
+    sections.className = 'toolSections';
+    content.append(sections);
+    function group(title, path) {
       const details = element('details');
-      details.append(element('summary', title));
+      const summary = element('summary', title);
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('aria-hidden', 'true');
+      const line = document.createElementNS(icon.namespaceURI, 'path');
+      line.setAttribute('d', path);
+      icon.append(line);
+      summary.prepend(icon);
+      details.append(summary);
       const body = element('div');
       details.append(body);
-      content.append(details);
+      sections.append(details);
       return body;
     }
 
@@ -273,7 +287,7 @@ const testTools = (() => {
     }
 
     if (testMode) {
-      const boards = group('Scenarios and floors');
+      const boards = group('Scenarios & floors', 'M4 21V4l5-2 7 3 5-2v13l-5 2-7-3-5 2');
       boards.parentElement.open = !canEdit;
       const names = Object.keys(scenarios);
       const scenario = field(boards, 'Scenario', 'select', names[0], names);
@@ -300,7 +314,8 @@ const testTools = (() => {
 
     let blade;
     if (canEdit) {
-      const player = group('Player state and outcomes');
+      const player = group('Player stats', 'M12 21 3 12C-2 5 7 0 12 6C17 0 26 5 21 12Z');
+      player.parentElement.open = true;
       const hearts = liveNumber(player, 'Hearts', hp, 1, maxHearts(), value => { hp = value; });
       const remaining = liveNumber(player, 'Moves left', limit - moves, 1, 9999, value => { limit = moves + value; });
       const shieldInput = field(player, 'Shield ready', 'checkbox', shield);
@@ -311,7 +326,8 @@ const testTools = (() => {
       };
       blade = liveNumber(player, 'Base blade damage per hit (saved)', 1 + meta.power, 1, 4,
         value => { meta.power = value - 1; }, true);
-      player.append(element('p', 'Blessings apply to this run. Set a blessing to 0 to turn it off.'));
+      const perks = group('Blessings', 'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z');
+      perks.append(element('p', 'Only affects this run. Set a blessing to 0 to turn it off.'));
       const blessingLabels = {
         blade: 'Extra blade damage per hit',
         blast: 'Damage to adjacent enemies on a kill',
@@ -320,12 +336,14 @@ const testTools = (() => {
         swift: 'Dash speed boost'
       };
       for (const [id, label] of Object.entries(blessingLabels)) {
-        liveNumber(player, label, rank(id), 0, 10, value => {
+        liveNumber(perks, label, rank(id), 0, 10, value => {
           if (value) build[id] = value;
           else delete build[id];
         });
       }
-      player.append(
+      const outcomes = group('Run shortcuts', 'M4 3 14 12 4 21ZM19 3V21');
+      outcomes.className = 'toolGrid';
+      outcomes.append(
         button('One heart left', () => setNumber(hearts, 1)),
         button('One move left', () => setNumber(remaining, 1)),
         button('Enable shield', () => {
@@ -350,7 +368,7 @@ const testTools = (() => {
         })
       );
 
-      const board = group('Board overlay, speed and placement');
+      const board = group('Board & dash speed', 'M3 3H21V21H3ZM3 12H21M12 3V21');
       const overlayInput = field(board, 'Show dash destinations', 'checkbox', overlay);
       overlayInput.onchange = () => { overlay = overlayInput.checked; };
       const speeds = {'Normal': 1, 'Quarter speed': .25, 'Step by step': 0};
@@ -366,7 +384,8 @@ const testTools = (() => {
       }));
     }
 
-    const profile = group(testMode ? 'Test profile, currency and calendar' : 'Regular game currency');
+    const profile = group(testMode ? 'Profile, currency & date' : 'Currency', 'M3 6H21V20H3ZM3 6 17 2V6M21 10H14V16H21');
+    profile.parentElement.open = !testMode && !canEdit;
     const profiles = {
       'Fresh player': {},
       'One kill from quest reward': {kills: 24},
@@ -375,8 +394,27 @@ const testTools = (() => {
       'Hero purchase with gems': {gems: 10}
     };
     const preset = testMode && field(profile, 'Profile preset', 'select', Object.keys(profiles)[0], Object.keys(profiles));
-    const gold = liveNumber(profile, 'Gold', meta.coins, 0, Number.MAX_SAFE_INTEGER, value => { meta.coins = value; }, true);
-    const gems = liveNumber(profile, 'Gems', meta.gems, 0, Number.MAX_SAFE_INTEGER, value => { meta.gems = value; }, true);
+    function currency(label, key, amounts) {
+      const input = liveNumber(profile, label, meta[key], 0, Number.MAX_SAFE_INTEGER,
+        value => { meta[key] = value; }, true);
+      const row = element('div');
+      row.className = 'toolAmounts';
+      for (const amount of amounts) {
+        const add = button('+' + amount, () =>
+          setNumber(input, Math.min(Number.MAX_SAFE_INTEGER, meta[key] + amount)));
+        add.setAttribute('aria-label', 'Add ' + amount + ' ' + label);
+        row.append(add);
+      }
+      // Leave room for normal rewards above the quick-fill amount.
+      const max = button('Max', () => setNumber(input, Math.max(meta[key], 999999)));
+      max.title = 'Fill ' + label + ' to 999,999';
+      max.setAttribute('aria-label', max.title);
+      row.append(max);
+      profile.append(row);
+      return input;
+    }
+    const gold = currency('Gold', 'coins', [100, 1000]);
+    const gems = currency('Gems', 'gems', [10, 100]);
     const date = testMode && field(profile, 'Test date (blank uses today)', 'date', testDate);
     if (testMode) {
       date.onchange = () => {
@@ -398,18 +436,31 @@ const testTools = (() => {
         status.textContent = 'Loaded ' + preset.value + '.';
       }));
     }
-    profile.append(
-      button('Open daily treasure', testMode ? showDaily : daily),
-      button('Open quest board', quests),
-      button('Open hero gallery', heroes),
-      button('Open forge', forge)
+    const links = group('Quick links', 'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z');
+    links.className = 'toolGrid';
+    links.append(
+      button('Daily treasure', testMode ? showDaily : daily),
+      button('Quest board', quests),
+      button('Hero gallery', heroes),
+      button('Forge', forge)
     );
 
-    if (!testMode) {
-      if (inMenu) content.prepend(element('p', 'Start or resume an expedition to edit the board and player state.'));
-      content.append(button('Open separate sandbox', openSandbox));
+    if (!canEdit) {
+      for (const name of ['Player stats', 'Blessings', 'Run shortcuts', 'Board & dash speed']) {
+        const locked = button(name, null);
+        locked.disabled = true;
+        locked.className = 'toolLocked';
+        sections.append(locked);
+      }
+      sections.append(element('p', 'Start or resume a run to unlock these tools.'));
     }
-    content.append(status, button(previousOutcome ? 'Back to expedition result' : inMenu ? 'Back to main menu' : 'Back to game', () => {
+    if (!testMode) sections.append(button('Open sandbox', openSandbox));
+    const danger = group('Danger zone', 'M12 3 22 21H2ZM12 10V14M12 17V17.5');
+    danger.parentElement.className = 'toolDanger';
+    const reset = button('Reset game', () => confirmGameReset(hideHall));
+    reset.className = 'toolReset';
+    danger.append(element('p', testMode ? 'Erase your sandbox save.' : 'Erase your regular save on this device.'), reset);
+    function leaveTools() {
       if (!previousOutcome) {
         closeModal();
         return;
@@ -418,7 +469,11 @@ const testTools = (() => {
       $('modalText').textContent = previousOutcome.text;
       $('modal').dataset.kind = previousOutcome.kind;
       $('choices').replaceChildren(...previousOutcome.choices);
-    }));
+    }
+    const close = button('×', leaveTools);
+    close.setAttribute('aria-label', 'Close playtest tools');
+    $('modalTitle').append(close);
+    content.append(status, button(previousOutcome ? 'Back to expedition result' : inMenu ? 'Back to main menu' : 'Back to game', leaveTools));
   }
 
   function placeAt(event) {

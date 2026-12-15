@@ -128,6 +128,7 @@
 #prefError {color:#ffcd87;font-size:13px}
 #hall #openTools {background:none;border:none;box-shadow:none;color:#c5cde5;font-size:14px;display:flex;align-items:center;justify-content:center;gap:9px}
 #openTools span {font-size:22px}
+#hall #confirmReset {background:#942f41;border-color:#ffaaa5;color:white}
 .runSummary,.runLinks {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .runSummary {color:#ffda84}
 .runSummary span {color:#d5dff6}

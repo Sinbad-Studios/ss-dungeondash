@@ -65,65 +65,194 @@ html[data-playtest="true"] #sb-splash {
   min-height: 44px;
 }
 
-#modal[data-kind="playtest"] #choices details {
-  border: 1px solid #ffffff36;
-  border-radius: 10px;
-  padding: 8px 12px;
-}
-
-#modal[data-kind="playtest"] summary {
-  padding: 8px 0;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-#modal[data-kind="playtest"] details > div {
-  display: grid;
-  gap: 8px;
-  padding: 4px 0 6px;
-}
-
-#modal[data-kind="playtest"] label {
+#modal[data-kind="playtest"]:not([hidden]) {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  font-size: .9rem;
+  flex-direction: column;
+  width: min(100%, 480px);
+  max-height: min(92dvh, 100dvh - 36px);
+  padding: clamp(12px, 4vw, 20px);
+  background: linear-gradient(155deg, #263c55, #101d30 75%);
+  border: 1px solid #526781;
+  overflow: hidden;
 }
 
-#modal[data-kind="playtest"] input,
-#modal[data-kind="playtest"] select {
-  max-width: 100%;
+#modal[data-kind="playtest"] h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -6px 0 4px;
+  font-size: 22px;
+}
+#modal[data-kind="playtest"] h2 button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #d2e2f2;
+  font-size: 26px;
+}
+.toolBadge {
+  display: inline-block;
+  background: #ffce7020;
+  color: #ffda91;
+  margin-right: 8px;
+  padding: 3px 9px;
+  font-weight: 700;
+  border-radius: 20px;
+}
+.toolBadge.sandbox { color: #8bf3dc; background: #42e4c21c }
+#modal[data-kind="playtest"] p {
+  margin: 0;
+  color: #c5d5e5;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#modal[data-kind="playtest"] #choices {
+  margin-top: 12px;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.toolSections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #69819b transparent;
+  padding: 2px 4px 4px 2px;
+}
+.toolSections details {
+  border: 1px solid #ffffff21;
+  border-radius: 13px;
+  background: #ffffff08;
   min-width: 0;
-  padding: 6px;
-  border: 1px solid #7389a1;
-  border-radius: 6px;
-  background: #121e2e;
-  color: #fff;
+}
+.toolSections details[open] { border-color: #7494ab; background: #16263b }
+.toolSections summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  cursor: pointer;
+  color: #ecf4ff;
+  font-weight: 700;
+  font-size: 15px;
+}
+.toolSections summary::-webkit-details-marker { display: none }
+.toolSections summary svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: #8adbd8;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.toolSections summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid #adc4da;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-left: auto;
+}
+.toolSections details[open] summary::after { transform: rotate(225deg) }
+.toolSections details > div {
+  display: grid;
+  gap: 10px;
+  margin: 0 12px;
+  padding: 12px 0;
+  border-top: 1px solid #ffffff18;
+}
+.toolGrid { grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr)) }
+.toolSections label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(42%, 9rem);
+  align-items: center;
+  gap: 8px;
+  color: #e3edf7;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.toolSections label:has(select, input[type="date"]) { grid-template-columns: minmax(0, 1fr) }
+.toolSections input, .toolSections select {
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid #526b84;
+  border-radius: 8px;
+  background: #0c192a;
+  color: white;
   color-scheme: dark;
   font: inherit;
+  font-size: 16px;
 }
-
-#modal[data-kind="playtest"] input[type="number"] {
-  width: 8rem;
+.toolSections input[type="checkbox"] {
+  justify-self: end;
+  width: 22px;
+  accent-color: #86dfd4;
 }
-
-#modal[data-kind="playtest"] input[aria-invalid="true"] {
-  border-color: #ff8585;
-}
-
+.toolSections input[aria-invalid="true"] { border-color: #ff8585 }
 #modal[data-kind="playtest"] #choices button {
-  min-height: 44px;
   display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: none;
+  border-radius: 10px;
 }
-
-#modal[data-kind="playtest"] p {
-  margin: 2px 0;
-  color: #e1ebf6;
-  font-size: .88rem;
+.toolAmounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
-
-#modal[data-kind="playtest"] [role="status"]:empty {
-  display: none;
+#modal[data-kind="playtest"] #choices .toolAmounts button {
+  background: #18394a;
+  border-color: #386476;
+  color: #9bf2e7;
+  padding: 6px 2px;
 }
+#modal[data-kind="playtest"] #choices button.toolLocked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: #ffffff05;
+  border-color: #ffffff14;
+  color: #aebdcd;
+  opacity: 1;
+  cursor: default;
+}
+.toolLocked::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aebdcd' stroke-width='2'%3E%3Crect x='5' y='10' width='14' height='11' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
+}
+.toolSections .toolDanger { border-color: #ff9b923d }
+.toolDanger summary { color: #ffb4ad }
+.toolDanger summary svg { stroke: currentColor }
+#modal[data-kind="playtest"] #choices button.toolReset {
+  color: #ffb4ad;
+  border-color: #ff9b923d;
+  background: #43253266;
+}
+#modal[data-kind="playtest"] #choices > button {
+  background: linear-gradient(#ffe6af, #edbd6d);
+  color: #372510;
+  font-weight: 800;
+  text-shadow: none;
+}
+#modal[data-kind="playtest"] [role="status"]:empty { display: none }
+#modal[data-kind="playtest"] :focus-visible { outline: 2px solid #ffdb92 }
