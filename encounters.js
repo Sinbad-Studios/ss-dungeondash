@@ -11,7 +11,7 @@ const powers = [
   ['vigor','Vitality','Gain a heart and +1 maximum HP.','❤',2],
   ['time','Timekeeper','Start each floor with 5 extra moves.','◷',3],
   ['magnet','Magnet','Collect pickups one tile away.','∪'],
-  ['loot','Bounty','Gain 2 gold per monster defeated.','✪',2],
+  ['loot','Bounty','Gain 1 gold per rank per monster defeated.','✪',2],
   ['luck','Lucky star','Gain a free reroll every floor.','★'],
   ['momentum','Momentum','Gain 2 moves on your second kill in a dash.','➤'],
   ['ward','Warding','Ignore the first spike hit on each floor.','✧']
@@ -107,7 +107,7 @@ function beginTurn() {
 function onKill() {
   journey.kills=(journey.kills||0)+1;
   if (rank('leech')&&journey.kills%12===0&&hp>0) hp=Math.min(maxHearts(),hp+1);
-  if (rank('loot')) creditRunGold(2*rank('loot'));
+  if (rank('loot')) creditRunGold(rank('loot'));
   if (rank('momentum')&&combo===2) limit+=2;
 }
 function strike(e) {

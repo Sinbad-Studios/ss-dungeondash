@@ -53,6 +53,12 @@ function miniature(name) {
   return `<canvas aria-hidden="true" width="204" height="168" data-skin="${name}"></canvas>`;
 }
 
+const heroPrices = {
+  Crimson: {gold:300, gems:30},
+  Jade: {gold:500, gems:50},
+  Royal: {gold:1000, gems:100}
+};
+
 function heroes() {
   const names = Object.keys(skins);
   openHall('Heroes',`
@@ -97,8 +103,9 @@ function heroes() {
     }
     if (owned) option(active?'Equipped':'Equip '+name);
     else {
-      option('60 gold','coins',60);
-      option('10 gems','gems',10);
+      const {gold, gems} = heroPrices[name];
+      option(gold+' gold','coins',gold);
+      option(gems+' gems','gems',gems);
     }
   }
   for (const card of cards) card.onclick = () => select(card.dataset.name);
@@ -106,12 +113,12 @@ function heroes() {
 }
 
 const equipment = [
-  {key:'power', name:'Blade', cost:100, label:'Base damage', value:n=>1+n},
-  {key:'ring', name:'Ring', cost:80, label:'Pickup and floor gold', value:n=>'+'+10*n+'%'},
-  {key:'armor', name:'Armor', cost:150, label:'Max hearts', value:n=>3+n},
-  {key:'amulet', name:'Amulet', cost:100, label:'Rerolls per run', value:n=>n},
-  {key:'boots', name:'Boots', cost:75, label:'Moves per floor', value:n=>'+'+3*n},
-  {key:'helmet', name:'Helmet', cost:200, label:'Starting shield', value:n=>n?'On':'Off', max:1}
+  {key:'power', name:'Blade', prices:[150,500,1500], label:'Base damage', value:n=>1+n},
+  {key:'ring', name:'Ring', prices:[100,400,1200], label:'Pickup and floor gold', value:n=>'+'+10*n+'%'},
+  {key:'armor', name:'Armor', prices:[200,650,2000], label:'Max hearts', value:n=>3+n},
+  {key:'amulet', name:'Amulet', prices:[100,350,1000], label:'Rerolls per run', value:n=>n},
+  {key:'boots', name:'Boots', prices:[100,350,1000], label:'Moves per floor', value:n=>'+'+3*n},
+  {key:'helmet', name:'Helmet', prices:[500], label:'Starting shield', value:n=>n?'On':'Off'}
 ];
 
 function forge() { armory(); }
@@ -139,9 +146,9 @@ function armory() {
   const upgrade = $('upgradeGear');
   function select(item) {
     const level = meta[item.key];
-    const cap = item.max || 3;
+    const cap = item.prices.length;
     const maxed = level >= cap;
-    const price = item.cost * (level+1);
+    const price = item.prices[level];
     for (const slot of slots) {
       const key = slot.dataset.gear;
       slot.setAttribute('aria-pressed',key===item.key);

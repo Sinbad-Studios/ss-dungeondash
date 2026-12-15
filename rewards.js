@@ -66,19 +66,19 @@ function grantReward(gold, gems, source) {
 // Counters and claimed tiers are lifetime totals. Extra progress carries forward.
 const questGroups = [
   {name:'Journey', goals:[
-    ['kills','Monster hunter','Monsters defeated',25,40],
-    ['clears','Dungeon explorer','Floors cleared',5,60],
-    ['qualifiedRuns','Adventurer','Runs clearing a floor',3,30]
+    ['kills','Monster hunter','Monsters defeated',25,28],
+    ['clears','Dungeon explorer','Floors cleared',5,42],
+    ['qualifiedRuns','Adventurer','Runs clearing a floor',3,21]
   ]},
   {name:'Explore', goals:[
-    ['pickups','Treasure seeker','Items collected',12,35],
-    ['cratesBroken','Crate breaker','Crates smashed',5,45],
-    ['warps','Portal hopper','Portal trips',8,35]
+    ['pickups','Treasure seeker','Items collected',12,25],
+    ['cratesBroken','Crate breaker','Crates smashed',5,32],
+    ['warps','Portal hopper','Portal trips',8,25]
   ]},
   {name:'Skill', goals:[
-    ['multiKills','Chain reaction','Dashes with 2+ kills',5,50],
-    ['blocks','Guardian','Hits blocked by shields',4,40],
-    ['flawless','Untouchable','Floors without losing HP',3,60]
+    ['multiKills','Chain reaction','Dashes with 2+ kills',5,35],
+    ['blocks','Guardian','Hits blocked by shields',4,28],
+    ['flawless','Untouchable','Floors without losing HP',3,42]
   ]}
 ];
 
