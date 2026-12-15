@@ -153,7 +153,7 @@ function updateExpedition() {
   $('movesLeft').classList.toggle('low',limit-moves<=10);
   screen.classList.toggle('withArrows',!!meta.arrows);
   const tip = floor===1 ? (meta.arrows?'Swipe or tap an arrow':'Swipe anywhere in the dungeon to dash')
-    : floor===2 && layout.spikes?.length ? 'Spikes switch after every move'
+    : floor===2 && layout.spikes?.length ? 'Spikes stay up for 1 move, down for 2'
     : floor===3 && layout.portals ? 'Portals keep your dash going'
     : floor===4 && layout.mud?.size ? 'Mud stops your dash' : '';
   $('hint').hidden=won||moves>=3||!tip;

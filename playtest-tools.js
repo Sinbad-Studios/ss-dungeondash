@@ -524,7 +524,7 @@ const testTools = (() => {
       initial++;
     } else if (placement.endsWith('spike')) {
       const up = placement === 'Raised spike';
-      layout.spikes.push({...point, phase: (moves + (up ? 0 : 1)) % 2});
+      layout.spikes.push({...point, phase: ((up ? 3 : 4) - moves % 3) % 3});
     } else if (placement === 'Mud') {
       layout.mud.add(tile);
     } else if (placement === 'Crate') {
