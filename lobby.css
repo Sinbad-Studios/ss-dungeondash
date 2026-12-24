@@ -75,7 +75,6 @@ body:has(#menu:not([hidden])) {padding:0;background:#0e1022}
 .record {width:100%;text-align:center;text-shadow:0 2px 3px #080718;font-size:clamp(13px,2.6cqh,20px)}
 .record strong {color:#ffdc70}
 #menu .record:has(#modeSwitch) {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}
-#menu .record:has(#modeSwitch) #routes {margin:0}
 .record #modeSwitch {margin:0;padding:.25em .8em;border:1px solid #8b90c3;border-radius:999px;background:#292c50cc;color:#fff;font:inherit;font-size:.85em;font-weight:700;white-space:nowrap}
 #menu .launch {
   position:relative;overflow:hidden;width:68%;height:10.5cqh;border:3px solid #ffeaa3;

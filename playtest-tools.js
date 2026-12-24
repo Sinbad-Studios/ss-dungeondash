@@ -26,6 +26,14 @@ const testTools = (() => {
       instructions: 'Dash right, then left, through the faint spectre: each pass should show PHASED. Dash right a third time: all three pips glow and the dash defeats it.',
       es: [{x: 3, y: 1, type: 7}, {x: 5, y: 4, type: 0}]
     },
+    'Gate and button': {
+      instructions: 'Dash up, then right: the shut gate stops you. Dash left, then down onto the button to open the gate. Dash up, then right through the open gate to defeat the goblin.',
+      es: [{x: 6, y: 0, type: 0}], gates: [{x: 4, y: 0}], buttons: [{x: 0, y: 5}]
+    },
+    'Titan blocks a dash': {
+      instructions: 'Dash right: you should stop beside the Titan and its health bar should drop. Swipe right again without moving to hit it again.',
+      es: [{x: 3, y: 0, type: 5}, {x: 5, y: 4, type: 0}]
+    },
     'Crate one hit from breaking': {
       instructions: 'Dash right into the crate. It should break and award 50 score.',
       crates: [{x: 3, y: 1, hp: 1}]
@@ -44,8 +52,8 @@ const testTools = (() => {
     }
   };
   const placementTypes = [
-    'Goblin', 'Skeleton', 'Slime', 'Bat', 'Warp mage', 'Shield skeleton', 'Spectre',
-    'Raised spike', 'Lowered spike', 'Mud', 'Crate', 'Portal pair',
+    'Goblin', 'Skeleton', 'Slime', 'Bat', 'Warp mage', 'Shield skeleton', 'Spectre', 'Titan',
+    'Raised spike', 'Lowered spike', 'Mud', 'Crate', 'Portal pair', 'Gate & button',
     'Heart', 'Extra moves', 'Gold', 'Shield', 'Remove object'
   ];
   let startingPoint, testDate = '', overlay = false;
@@ -137,7 +145,7 @@ const testTools = (() => {
         es: scenario.es || [{x: 5, y: 4, type: 0}],
         items: scenario.items || [], spikes: scenario.spikes || [],
         portals: scenario.portals || null, mud: new Set(scenario.mud),
-        crates: scenario.crates || []
+        crates: scenario.crates || [], gates: scenario.gates, buttons: scenario.buttons
       };
       solvable(layout);
     } else {
@@ -147,6 +155,8 @@ const testTools = (() => {
     for (const crate of layout.crates || []) {
       if (crate.hp) crates.get(key(crate.x, crate.y)).hp = crate.hp;
     }
+    // load(false) skips encounter setup, so give Titans their real health and moves here.
+    for (const e of enemies) if (isTitan(e)) {e.hp = e.maxHp = titanHp(); limit += 2 * e.hp;}
     limit = scenario?.remaining ?? limit;
     summon = 0;
     hud();
@@ -381,6 +391,15 @@ const testTools = (() => {
         refreshToolbar();
         closeModal();
       }));
+      board.append(button('Flip gate', () => {
+        if (!layout.gates?.length) {
+          status.textContent = 'This floor has no gate. Place a gate and button first.';
+          return;
+        }
+        gatesOpen = !gatesOpen;
+        hud();
+        status.textContent = gatesOpen ? 'Gate open.' : 'Gate shut.';
+      }));
     }
 
     const profile = group(testMode ? 'Profile, currency & date' : 'Currency', 'M3 6H21V20H3ZM3 6 17 2V6M21 10H14V16H21');
@@ -484,7 +503,7 @@ const testTools = (() => {
     const atTile = target => target.x === x && target.y === y;
     const tile = key(x, y);
     const point = {x, y};
-    const enemy = enemies.find(atTile);
+    const enemy = enemies.find(atTile) || titanAt(x, y);
 
     if (x < 0 || y < 0 || x >= W || y >= H || layout.blocks.has(tile) || atTile(p)) {
       refreshToolbar('Choose a tile inside the board away from walls and the hero.');
@@ -504,10 +523,33 @@ const testTools = (() => {
       layout.mud.delete(tile);
       crates.delete(tile);
       if (layout.portals?.some(atTile)) layout.portals = null;
+      // A gate is useless without its button, so removing either removes the pair.
+      if (layout.gates?.some(atTile) || layout.buttons?.some(atTile)) {
+        delete layout.gates;
+        delete layout.buttons;
+        gatesOpen = false;
+      }
     } else if (enemy || items.some(atTile) || layout.spikes.some(atTile) ||
-               layout.mud.has(tile) || crates.has(tile) || layout.portals?.some(atTile)) {
+               layout.mud.has(tile) || crates.has(tile) || layout.portals?.some(atTile) ||
+               layout.gates?.some(atTile) || layout.buttons?.some(atTile)) {
       refreshToolbar('That tile is occupied. Choose another tile or remove its object first.');
       return true;
+    } else if (placement === 'Titan') {
+      // The tapped tile is the Titan's top-left corner; all four tiles must be free.
+      const body = enemyCells({type: TITAN, x, y}).map(k => k.split(',').map(Number));
+      const clear = body.every(([bx, by]) => bx < W && by < H && !layout.blocks.has(key(bx, by)) &&
+        !(bx === p.x && by === p.y) && !enemies.some(e => enemyCells(e).includes(key(bx, by))) &&
+        !items.some(o => o.x === bx && o.y === by) && !layout.spikes.some(o => o.x === bx && o.y === by) &&
+        !layout.mud.has(key(bx, by)) && !crates.has(key(bx, by)) &&
+        ![...(layout.portals || []), ...(layout.gates || []), ...(layout.buttons || [])].some(o => o.x === bx && o.y === by));
+      if (!clear) {
+        refreshToolbar('A Titan needs a free 2×2 square. Tap the top-left tile of an empty square.');
+        return true;
+      }
+      const hpNow = titanHp();
+      enemies.push({x, y, type: TITAN, hp: hpNow, maxHp: hpNow, charge: 0});
+      initial++;
+      limit += 2 * hpNow;
     } else if (placement === 'Portal pair') {
       if (!portalStart || atTile(portalStart)) {
         portalStart = point;
@@ -515,8 +557,19 @@ const testTools = (() => {
         return true;
       }
       layout.portals = [portalStart, point];
+    } else if (placement === 'Gate & button') {
+      // Two taps, like portals: the gate first, then its button.
+      if (!portalStart || atTile(portalStart)) {
+        portalStart = point;
+        refreshToolbar('Gate goes here. Now choose a different free tile for its button.');
+        return true;
+      }
+      // Floors have one gate and one button, so a new pair replaces the old one.
+      layout.gates = [portalStart];
+      layout.buttons = [point];
+      gatesOpen = false;
     } else if (placementTypes.indexOf(placement) < 7) {
-      // Titans (type 5) are not placeable, so the two newer monsters skip that number.
+      // Titans (type 5) have their own branch above, so the two newer monsters skip that number.
       const index = placementTypes.indexOf(placement), type = index < 5 ? index : index + 1;
       const maxHp = 1 + Number(floor >= 2 && type === 1) +
         2 * Number(floor >= 6 && type === 2) + Number(floor >= 6 && type === 4);

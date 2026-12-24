@@ -29,6 +29,7 @@ function activeLinks() {
 const TITAN = 5;
 const isTitan = e => e.type===TITAN;
 const enemyCells = e => isTitan(e) ? [[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>key(e.x+a,e.y+b)) : [key(e.x,e.y)];
+const titanHp = () => 8+Math.floor(floor/5);
 const titanAt = (x,y) => enemies.find(e=>isTitan(e)&&x>=e.x&&x<e.x+2&&y>=e.y&&y<e.y+2);
 // Shield skeletons (type 6) stand like a wall while their shield is up: a dash stops beside
 // one and the hit breaks the shield. After that they are ordinary skeletons.
@@ -44,7 +45,7 @@ const wallAt = (x,y) => titanAt(x,y) || enemies.find(e=>e.guard&&e.x===x&&e.y===
 function dashBoard() {
   const crateKeys=new Set(crates.keys());
   for (const e of enemies) if (isTitan(e)||e.guard) enemyCells(e).forEach(k=>crateKeys.add(k));
-  return {...layout,crateKeys};
+  return {...layout,crateKeys,gatesOpen};
 }
 // Called before any damage lands. Returns true when the hit is absorbed.
 function shrugOff(e) {
@@ -179,7 +180,7 @@ function placeTitan() {
   if (floor%10!==5 && r()>=.3) return;
   const L=layout;
   const taken=new Set([key(L.start.x,L.start.y),...L.blocks,...(L.mud||[]),...(L.crateKeys||[]),
-    ...[...L.items,...(L.spikes||[]),...(L.portals||[])].map(o=>key(o.x,o.y))]);
+    ...[...L.items,...(L.spikes||[]),...(L.portals||[]),...(L.gates||[]),...(L.buttons||[])].map(o=>key(o.x,o.y))]);
   const spots=[];
   for (let x=0;x<L.w-1;x++) for (let y=0;y<L.h-1;y++) {
     const cells=enemyCells({type:TITAN,x,y});
@@ -197,13 +198,75 @@ function placeTitan() {
 }
 // Some reachable dash must end against the Titan's body (not stopped early by mud).
 function titanHittable(L,cells) {
-  const stops=[L.start],seen=new Set([key(L.start.x,L.start.y)]);
+  const sk=s=>key(s.x,s.y)+(s.open?'+':'');
+  const stops=[{...L.start,open:!!L.gatesOpen}],seen=new Set([sk(stops[0])]);
   for (const s of stops) for (const [dx,dy] of dirs) {
-    const path=slide(L,s.x,s.y,dx,dy),end=path.at(-1)||s;
+    const path=slide({...L,gatesOpen:s.open},s.x,s.y,dx,dy),end=path.at(-1)||s;
     if (!(path.length&&L.mud?.has(key(end.x,end.y))) && cells.has(key(end.x+dx,end.y+dy))) return true;
-    if (path.length && !seen.has(key(end.x,end.y))) {seen.add(key(end.x,end.y));stops.push({x:end.x,y:end.y})}
+    const next={x:end.x,y:end.y,open:path.open};
+    if (path.length && !seen.has(sk(next))) {seen.add(sk(next));stops.push(next)}
   }
   return false;
+}
+// One gate (portcullis tile) and one button (floor plate) per floor. Passing the button flips the gate.
+// Gates start shut and always guard something, so the button has to be used.
+// Uses its own random stream, so fixed chapter layouts keep everything else.
+function placeGates() {
+  if (floor<4 || floor%10===0 || journey.tutorial) return;
+  const r=rng((seed^0x1b873593)>>>0);
+  if (r()>=.35) return;
+  const L=layout;
+  const taken=new Set([key(L.start.x,L.start.y),...L.blocks,...(L.mud||[]),...(L.crateKeys||[]),
+    ...[...L.es,...L.items,...(L.spikes||[]),...(L.portals||[])].map(o=>key(o.x,o.y))]);
+  const open=[...(L.reach||[])].filter(k=>!taken.has(k)).map(k=>{const [x,y]=k.split(',').map(Number);return {x,y}});
+  if (open.length<3) return;
+  const pick=()=>open[Math.floor(r()*open.length)];
+  for (let tries=0;tries<80;tries++) {
+    const gates=[pick()], buttons=[pick()];
+    if (gates[0].x===buttons[0].x && gates[0].y===buttons[0].y) continue;
+    const trial={...L,gates,buttons,gatesOpen:false};
+    // The gates must matter: kept shut for good, the floor could not be finished.
+    if (solvable({...trial,buttons:[]})) continue;
+    if (!allCrateStatesReachable(trial)) continue;
+    L.gates=gates;
+    L.buttons=buttons;
+    L.reach=trial.reach;
+    return;
+  }
+}
+function pressButton() {
+  gatesOpen=!gatesOpen;
+  for (const q of layout.gates||[]) {const [x,y]=center(q.x,q.y);burst(x,y,gatesOpen?'#9fe3ff':'#c9cbd8',12)}
+  for (const q of layout.buttons||[]) if (q.x===p.x&&q.y===p.y) {const [x,y]=center(q.x,q.y);labels.push({x,y,text:gatesOpen?'GATE OPEN':'GATE SHUT',life:.8,color:'#ffd27a'})}
+  shake=Math.max(shake,4);
+  audio(gatesOpen?660:240,.18,'square');
+  audio(gatesOpen?990:180,.22,'triangle');
+}
+// Portcullis: bars down when shut, raised into the lintel when open. Buttons glow while gates are open.
+function drawGates(t) {
+  for (const q of layout.gates||[]) {
+    const [x,y]=center(q.x,q.y),z=S*.46;
+    rr(x-z,y-z,z*2,S*.14,0,'#4a4f6e');
+    g.strokeStyle='#1a1c2e';g.lineWidth=2;g.strokeRect(x-z,y-z,z*2,S*.14);
+    for (const side of [-1,1]) rr(x+side*z-(side>0?S*.1:0),y-z,S*.1,z*2,0,'#3b3f5a');
+    const drop=gatesOpen?S*.2:z*2-S*.08;
+    g.strokeStyle='#9aa0b8';g.lineWidth=Math.max(2,S*.05);
+    for (let i=1;i<5;i++) {const bx=x-z+i*z*2/5;g.beginPath();g.moveTo(bx,y-z+S*.12);g.lineTo(bx,y-z+S*.12+drop);g.stroke()}
+    if (!gatesOpen) for (const f of [.35,.7]) {g.beginPath();g.moveTo(x-z+S*.1,y-z+z*2*f);g.lineTo(x+z-S*.1,y-z+z*2*f);g.stroke()}
+    if (!gatesOpen) {g.fillStyle='#9aa0b8';for (let i=1;i<5;i++) shape([[x-z+i*z*2/5-S*.04,y+z-S*.1],[x-z+i*z*2/5+S*.04,y+z-S*.1],[x-z+i*z*2/5,y+z-S*.02]],'#9aa0b8',null)}
+  }
+  for (const q of layout.buttons||[]) {
+    const [x,y]=center(q.x,q.y),z=S*.3;
+    rr(x-z-2,y-z+3,z*2+4,z*2,3,'#0a0f1a77');
+    rr(x-z,y-z,z*2,z*2,3,'#5b6079');
+    rr(x-z*.7,y-z*.7+(gatesOpen?2:0),z*1.4,z*1.4,2,gatesOpen?'#8fe3ff':'#ffb84d');
+    g.save();
+    g.globalAlpha=.35+.25*Math.sin(t/300);
+    g.globalCompositeOperation='lighter';
+    oval(x,y,z*1.1,z*1.1,gatesOpen?'#8fe3ff55':'#ffb84d55');
+    g.restore();
+    g.strokeStyle='#2a2d44';g.lineWidth=2;g.strokeRect(x-z*.7,y-z*.7+(gatesOpen?2:0),z*1.4,z*1.4);
+  }
 }
 // A moss-covered stone golem, drawn in the same 60-unit space as other monsters (scaled 2x).
 function drawTitan(e,t) {
@@ -241,6 +304,8 @@ function setupLayout() {
     journey.tutorial=true;
   } else journey.tutorial=false;
   if (floor%10===0) layout.es=layout.es.slice(0,5+chapterIndex());
+  // Gates go first so the Titan and shield guards are checked against them.
+  placeGates();
   placeTitan();
   placeGuards();
   placeSpectres();
@@ -255,7 +320,7 @@ function setupEncounter() {
     if (e.type===SPECTRE) limit+=3;
     if (e.guard) limit+=2;
     // Each hit needs a dash in and usually one back out, so give two moves per Titan HP.
-    if (isTitan(e)) {e.hp=e.maxHp=8+Math.floor(floor/5);limit+=2*e.hp}
+    if (isTitan(e)) {e.hp=e.maxHp=titanHp();limit+=2*e.hp}
   }
   if (floor%10===0) {
     const guardian=enemies[0];
@@ -306,6 +371,9 @@ function updateJourneyHud() {
   } else if(boss && !moves) {
     $('hint').hidden=false;
     $('hint').textContent='Avoid landing on red tiles. Hit the crowned guardian.';
+  } else if(layout.gates?.length && !moves) {
+    $('hint').hidden=false;
+    $('hint').textContent='Dash over the glowing button to open or shut the gate.';
   } else if(enemies.some(isTitan) && !moves) {
     $('hint').hidden=false;
     $('hint').textContent='Dash into the Titan to hit it. Its slam hits every tile around it.';

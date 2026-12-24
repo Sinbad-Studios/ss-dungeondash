@@ -150,7 +150,7 @@ function save() {
     if (!testMode && hasRun && !runRewards.ended) {
       active={version:1,journey,runRewards,seed,layout:{...layout,blocks:[...layout.blocks],mud:[...(layout.mud||[])],
         crateKeys:[...(layout.crateKeys||[])],reach:[...(layout.reach||[])]},
-        floor,hp,shield,score,base,combo,moves,limit,build,initial,earned,won,failed,lostHeart,
+        floor,hp,shield,gatesOpen,score,base,combo,moves,limit,build,initial,earned,won,failed,lostHeart,
         p,enemies,items,crates:[...crates],rerollsLeft,
         offer:blessingDraft?.offer.map(u=>u.id),selected:blessingDraft?.selected?.id};
     }
@@ -184,7 +184,8 @@ function bootJourney() {
       hp=a.hp;
       build=a.build;
       load(false);
-      ({shield,score,base,combo,moves,limit,initial,earned,won,lostHeart,p,enemies,items,rerollsLeft}=a);
+      ({shield,gatesOpen,score,base,combo,moves,limit,initial,earned,won,lostHeart,p,enemies,items,rerollsLeft}=a);
+      gatesOpen=!!gatesOpen;
       shield=Math.min(maxShields,Number(shield)||0);
       crates=new Map(a.crates);
       summon=0;
