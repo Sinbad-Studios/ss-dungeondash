@@ -59,8 +59,8 @@ function creditRunGold(amount) {
 function revivePosition() {
   const stops = [{...layout.start}];
   const seen = new Set([key(layout.start.x,layout.start.y)]);
-  const board = {...layout,crateKeys:crates};
-  const occupied = new Set(enemies.map(e=>key(e.x,e.y)));
+  const board = dashBoard();
+  const occupied = new Set(enemies.flatMap(enemyCells));
   const unsafe = new Set([...threats,...(layout.spikes||[]),...enemies.map(e=>e.dest).filter(Boolean)].map(o=>key(o.x,o.y)));
   let fallback;
   for (const cell of stops) {
@@ -77,7 +77,7 @@ function revivePosition() {
       }
     }
   }
-  shield = true;
+  addShield();
   return fallback || {...p};
 }
 

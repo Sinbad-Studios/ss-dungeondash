@@ -47,6 +47,14 @@ body:has(#menu:not([hidden])) {padding:0;background:#0e1022}
   font:800 min(3.2cqw,2.6cqh)/1.15 system-ui,sans-serif;letter-spacing:.16em;
 }
 #menu #heroPreview {position:absolute;width:min(56cqw,48cqh);aspect-ratio:1;bottom:21.5%;left:50%;translate:-50%;z-index:1}
+#menu #stageMap {
+  position:absolute;left:50%;translate:-50% 0;top:23cqh;bottom:24cqh;width:min(64cqw,58cqh);z-index:3;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;
+  border:2px solid #4a4f6e;background:#12142a;box-shadow:inset 0 0 0 2px #1a1c2e,0 6px 18px #05041299;
+}
+#menu #stageMap::-webkit-scrollbar {display:none}
+#menu #stageMap[hidden],#menu #heroPreview[hidden] {display:none}
+#menu #stageMapArt {position:sticky;top:0;display:block;width:100%;height:100%;max-height:none;background:none;border:0}
 #menu #menuArt {width:100%;height:100%;max-height:none;background:none;border:none;box-shadow:none;touch-action:manipulation}
 #menu .shortcut,#menu nav button {flex-direction:column;gap:4px;font-size:clamp(12px,3.3vw,16px);text-shadow:0 2px 2px #090716}
 #menu .shortcut {position:absolute;top:51%;width:18%;z-index:1;text-shadow:0 2px 1px #080618,1px 0 3px #080618}
@@ -66,6 +74,9 @@ body:has(#menu:not([hidden])) {padding:0;background:#0e1022}
 .actionDeck p {position:absolute;bottom:120%;font-size:11px;background:#16172d}
 .record {width:100%;text-align:center;text-shadow:0 2px 3px #080718;font-size:clamp(13px,2.6cqh,20px)}
 .record strong {color:#ffdc70}
+#menu .record:has(#modeSwitch) {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}
+#menu .record:has(#modeSwitch) #routes {margin:0}
+.record #modeSwitch {margin:0;padding:.25em .8em;border:1px solid #8b90c3;border-radius:999px;background:#292c50cc;color:#fff;font:inherit;font-size:.85em;font-weight:700;white-space:nowrap}
 #menu .launch {
   position:relative;overflow:hidden;width:68%;height:10.5cqh;border:3px solid #ffeaa3;
   background:linear-gradient(#fff398,#ffc239 44%,#ff9e17 46%,#ffba1b);

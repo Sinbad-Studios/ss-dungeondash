@@ -4,7 +4,7 @@ const testTools = (() => {
   const scenarios = {
     'Shield blocks a spike': {
       instructions: 'Dash right through the raised spike. Your shield should break and your hearts should stay full.',
-      shield: true, spikes: [{x: 2, y: 1, phase: 0}]
+      shield: 1, spikes: [{x: 2, y: 1, phase: 0}]
     },
     'Portal exit into mud': {
       instructions: 'Dash right into the portal. You should emerge on the lower row and stop on the mud one tile past the exit.',
@@ -17,6 +17,14 @@ const testTools = (() => {
     'Last move clears the floor': {
       instructions: 'Dash right with one move left. Killing the final enemy should open the victory screen and award gold and XP.',
       remaining: 1, es: [{x: 3, y: 1, type: 0}]
+    },
+    'Break a skeleton shield': {
+      instructions: 'Dash right. You should stop beside the shielded skeleton and break its shield. Dash right again to pass through and defeat it.',
+      es: [{x: 3, y: 1, type: 6}, {x: 5, y: 4, type: 0}]
+    },
+    'Spectre materializes': {
+      instructions: 'Dash right, then left, through the faint spectre: each pass should show PHASED. Dash right a third time: all three pips glow and the dash defeats it.',
+      es: [{x: 3, y: 1, type: 7}, {x: 5, y: 4, type: 0}]
     },
     'Crate one hit from breaking': {
       instructions: 'Dash right into the crate. It should break and award 50 score.',
@@ -36,7 +44,7 @@ const testTools = (() => {
     }
   };
   const placementTypes = [
-    'Goblin', 'Skeleton', 'Slime', 'Bat', 'Warp mage',
+    'Goblin', 'Skeleton', 'Slime', 'Bat', 'Warp mage', 'Shield skeleton', 'Spectre',
     'Raised spike', 'Lowered spike', 'Mud', 'Crate', 'Portal pair',
     'Heart', 'Extra moves', 'Gold', 'Shield', 'Remove object'
   ];
@@ -118,7 +126,7 @@ const testTools = (() => {
     floor = number;
     seed = boardSeed;
     hp = scenario?.hp ?? maxHearts();
-    shield = scenario?.shield ?? !!meta.helmet;
+    shield = scenario?.shield ?? (meta.helmet ? 1 : 0);
     rerollsLeft = meta.amulet;
     build = {};
     base = 0;
@@ -318,12 +326,7 @@ const testTools = (() => {
       player.parentElement.open = true;
       const hearts = liveNumber(player, 'Hearts', hp, 1, maxHearts(), value => { hp = value; });
       const remaining = liveNumber(player, 'Moves left', limit - moves, 1, 9999, value => { limit = moves + value; });
-      const shieldInput = field(player, 'Shield ready', 'checkbox', shield);
-      shieldInput.oninput = () => {
-        shield = shieldInput.checked;
-        hud();
-        status.textContent = shield ? 'Shield ready.' : 'Shield removed.';
-      };
+      const shieldInput = liveNumber(player, 'Shields', shield, 0, maxShields, value => { shield = value; });
       blade = liveNumber(player, 'Base blade damage per hit (saved)', 1 + meta.power, 1, 4,
         value => { meta.power = value - 1; }, true);
       const perks = group('Blessings', 'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z');
@@ -332,8 +335,7 @@ const testTools = (() => {
         blade: 'Extra blade damage per hit',
         blast: 'Damage to adjacent enemies on a kill',
         fortune: 'Bonus gold per floor cleared (+5 per point)',
-        combo: 'Bonus score per kill (+50 per point before combos)',
-        swift: 'Dash speed boost'
+        combo: 'Bonus score per kill (+50 per point before combos)'
       };
       for (const [id, label] of Object.entries(blessingLabels)) {
         liveNumber(perks, label, rank(id), 0, 10, value => {
@@ -346,10 +348,7 @@ const testTools = (() => {
       outcomes.append(
         button('One heart left', () => setNumber(hearts, 1)),
         button('One move left', () => setNumber(remaining, 1)),
-        button('Enable shield', () => {
-          shieldInput.checked = true;
-          shieldInput.oninput();
-        }),
+        button('Max shields', () => setNumber(shieldInput, maxShields)),
         button('Clear floor', () => {
           for (const enemy of [...enemies]) {
             if (enemies.includes(enemy)) damage(enemy, enemy.hp);
@@ -516,11 +515,12 @@ const testTools = (() => {
         return true;
       }
       layout.portals = [portalStart, point];
-    } else if (placementTypes.indexOf(placement) < 5) {
-      const type = placementTypes.indexOf(placement);
+    } else if (placementTypes.indexOf(placement) < 7) {
+      // Titans (type 5) are not placeable, so the two newer monsters skip that number.
+      const index = placementTypes.indexOf(placement), type = index < 5 ? index : index + 1;
       const maxHp = 1 + Number(floor >= 2 && type === 1) +
         2 * Number(floor >= 6 && type === 2) + Number(floor >= 6 && type === 4);
-      enemies.push({...point, type, hp: maxHp, maxHp, charge: 0});
+      enemies.push({...point, type, hp: maxHp, maxHp, charge: 0, guard: type === 6});
       initial++;
     } else if (placement.endsWith('spike')) {
       const up = placement === 'Raised spike';
@@ -554,7 +554,7 @@ const testTools = (() => {
     if (!overlay || anim || won || failed) return;
     const colors = ['#a1eeff', '#fadb90', '#e2adff', '#a6f2ba'];
     dirs.forEach(([dx, dy], index) => {
-      const path = slide({...layout, crateKeys: crates}, p.x, p.y, dx, dy);
+      const path = slide(dashBoard(), p.x, p.y, dx, dy);
       if (!path.length) return;
       const end = path.at(-1);
       const [x, y] = center(end.x, end.y);

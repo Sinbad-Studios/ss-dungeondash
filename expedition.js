@@ -4,7 +4,7 @@ $('build').onclick = () => {
   openHall('This run', `
     <dl class="recordsList">
       <div><dt>Blade damage</dt><dd>${bladePower()}</dd></div>
-      <div><dt>Shield</dt><dd>${shield?'Ready':'None'}</dd></div>
+      <div><dt>Shield</dt><dd>${shield?shield+' / '+maxShields:'None'}</dd></div>
       <div><dt>Monsters defeated</dt><dd>${initial-enemies.length} / ${initial}</dd></div>
       <div><dt>Free rerolls</dt><dd>${rerollsLeft}</dd></div>
       <div><dt>Test ad rerolls</dt><dd>${adRerollLimit-runRewards.adRerolls}</dd></div>
@@ -105,7 +105,7 @@ arena.addEventListener('pointerdown',e=>{
 arena.addEventListener('pointermove',e=>{
   if (swipe?.id!==e.pointerId || (debugActive && testTools.isPlacing())) return;
   const dir=swipeDirection(e);
-  swipe.path=dir?slide({...layout,crateKeys:crates},p.x,p.y,...dir):null;
+  swipe.path=dir?slide(dashBoard(),p.x,p.y,...dir):null;
 });
 arena.addEventListener('pointerup',e=>{
   if (swipe?.id!==e.pointerId) return;

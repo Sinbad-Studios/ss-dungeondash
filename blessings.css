@@ -15,7 +15,6 @@
 [data-boon=blast] {--glow:#ff9357}
 [data-boon=fortune] {--glow:#ffd466}
 [data-boon=combo] {--glow:#ff8378}
-[data-boon=swift] {--glow:#6cecd3}
 [data-boon=heal] {--glow:#ff91ba}
 [data-boon=heal] i {
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23ff597b' stroke='%23191a36' stroke-width='3' d='M24 44L6 26C-5 12 12 -2 24 11C36 -2 53 12 42 26Z'/%3E%3Cpath stroke='white' stroke-width='5' d='M24 14V32M15 23H33'/%3E%3C/svg%3E") center/contain no-repeat;

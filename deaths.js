@@ -1,4 +1,4 @@
-const deathColors = ['#b4ea77','#ffedce','#d699ff','#ad91ff','#75ffdf'];
+const deathColors = ['#b4ea77','#ffedce','#d699ff','#ad91ff','#75ffdf','#c9c0ad','#ffedce','#bfe6ff'];
 
 function launchMonster(e, dx, dy) {
   const final = enemies.length === 0;
@@ -23,10 +23,12 @@ function finishAfterImpact() {
 
 function drawDeaths(dt,t) {
   for (const a of fallen) {
-    const [x,y] = center(a.enemy.x,a.enemy.y);
+    // Titans fall from the middle of their 2x2 block, at double size.
+    const tn = isTitan(a.enemy) ? .5 : 0;
+    const [x,y] = center(a.enemy.x+tn,a.enemy.y+tn);
     g.save();
     g.translate(x,y);
-    g.scale(S/60,S/60);
+    g.scale(S/60*(tn?2:1),S/60*(tn?2:1));
     g.globalAlpha = 1;
     if (reducedMotion.matches) {
       a.duration = .14;
@@ -50,8 +52,8 @@ function drawKnockout(a,t,u) {
   const gold = final || elite || tier>=3;
   const big = final || elite || tier===4;
   const accent = gold ? '#ffd35c' : '#fff1ca';
-  const split = [.55,.30,.26,.42,.44][kind];
-  const distance = [1,.55,.27,.8,.34][kind]*(31+6*tier+(big?16:0));
+  const split = [.55,.30,.26,.42,.44,.5,.30,.5][kind];
+  const distance = [1,.55,.27,.8,.34,.18,.55,.6][kind]*(31+6*tier+(big?16:0));
   // Keep the burst visible even when the last hit lands against a wall.
   const edge = (dx<0 && enemy.x===0) || (dx>0 && enemy.x===W-1)
     || (dy<0 && enemy.y===0) || (dy>0 && enemy.y===H-1);
@@ -87,7 +89,7 @@ function drawKnockout(a,t,u) {
     }
     g.restore();
   }
-  if (elite) {
+  if (elite && kind!==TITAN) {
     g.save();
     g.translate(-spin*32*u,-29-33*Math.sin(Math.PI*u)+24*u);
     g.rotate(-spin*u*6);
@@ -101,7 +103,7 @@ function drawKnockout(a,t,u) {
   g.translate(dx*travel(end),dy*travel(end)+arc(end));
   const f = (u-split)/(1-split);
   if (kind===4) deathRing(f,42,color);
-  const count = [6,6,8,7,10][kind];
+  const count = [6,6,8,7,10,12][kind];
   const total = count+(big?12:0);
   for (let i=0;i<total;i++) {
     const extra = i>=count;
@@ -127,6 +129,8 @@ function drawKnockout(a,t,u) {
     } else if (kind===1) {
       rr(-8,-2,16,4,2,color);
       for (const side of [-8,8]) for(const h of [-2,2]) oval(side,h,3,3,color);
+    } else if (kind===TITAN) {
+      shape([[-7,-5],[5,-7],[8,3],[-2,7],[-8,2]],i%3?color:'#6fa05a','#3a3630',1.5);
     } else if (kind===2) {
       oval(0,0,6,8,'#b17bd6','#553574');
       oval(-2,-3,2,2,'#f8dfff');

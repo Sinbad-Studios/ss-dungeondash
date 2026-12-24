@@ -53,7 +53,11 @@ body:has(#playScreen:not([hidden])) {padding:0;background:#0d1021}
   border:1px solid #60668d;border-radius:13px;background:#141932;box-shadow:0 2px #101328;
 }
 #build i {width:24px;height:24px;background:url(./icons.svg) 20% center/600% 100%}
-#build #shieldBadge {background:url(./quest-icons.svg) 100% center/300% 100%}
+#build #shieldBadge {position:relative;background:url(./quest-icons.svg) 100% center/300% 100%}
+#build #shieldBadge:not([data-count="1"])::after {
+  content:attr(data-count);position:absolute;right:-5px;bottom:-4px;min-width:13px;padding:0 2px;
+  border-radius:7px;background:#2b6fb3;color:#fff;font:bold 10px/13px system-ui;text-align:center;font-style:normal;
+}
 #bladeDamage {margin-right:4px}
 #playScreen #hint {margin:clamp(5px,1.2dvh,12px) 0;color:#ced5ee;font-weight:650;line-height:1.2}
 #playScreen .pad {display:grid;margin:0;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -172,7 +176,6 @@ body:has(#playScreen:not([hidden])) {padding:0;background:#0d1021}
 [data-boon=blade] i {background:url(./icons.svg) 20% center/600% 100%}
 [data-boon=fortune] i {background-position:33.333%}
 [data-boon=combo] i {background-position:66.667%}
-[data-boon=swift] i {background-position:100%}
 #boons span {position:absolute;bottom:-3px;right:-3px;border-radius:7px;padding:2px 5px;background:#ffe090;color:#412719;font:900 12px system-ui}
 #dashMessage {
   position:absolute;top:2%;left:50%;translate:-50% 0;pointer-events:none;z-index:2;

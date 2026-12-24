@@ -12,6 +12,26 @@
 .chapterList span {flex:1;color:#fff4dc;font-size:15px}
 .chapterList small {display:block;margin-top:3px;font:600 12px system-ui;color:#d0d6ee;letter-spacing:0;text-transform:none}
 #hall .chapterList button:disabled {filter:grayscale(1);opacity:.65}
+/* Dungeon map: each chapter card carries a track of its ten stages. */
+.chapterMap {border:1px solid #4d5378;border-radius:14px;background:#151a33;overflow:hidden}
+#hall .chapterMap > button {width:100%;margin:0;border:0;border-radius:0;background:transparent}
+.chapterMap.locked .stageTrack {opacity:.4}
+.stageTrack {
+  position:relative;display:flex;justify-content:space-between;align-items:center;
+  margin:0;padding:2px 12px 12px;list-style:none;
+}
+.stageTrack:before {content:"";position:absolute;left:22px;right:22px;top:calc(50% - 5px);height:3px;border-radius:2px;background:#3a4066}
+.stage {
+  position:relative;display:grid;place-items:center;flex:none;
+  width:clamp(22px,7vw,28px);height:clamp(22px,7vw,28px);border-radius:50%;
+  font:800 clamp(10px,3vw,12px)/1 system-ui;color:#8f96bd;background:#232846;border:2px solid #444b75;
+}
+.stage.guardian {width:clamp(28px,9vw,36px);height:clamp(28px,9vw,36px);font-size:clamp(14px,4vw,17px);color:#c9a0ff;border-color:#7b5bb0}
+.stage.cleared {color:#2b1d07;background:#e9b949;border-color:#ffe39a}
+.stage.flawless {color:#2b1d07;background:linear-gradient(#fff09a,#f0b62e);border-color:#fff6c8;box-shadow:0 0 8px #ffd85a88}
+.stage.current {color:#fff;font-size:clamp(13px,4vw,16px);background:#2f7fb0;border-color:#a9e2ff;box-shadow:0 0 0 3px #2f7fb055;animation:stagePulse 1.4s ease-in-out infinite}
+@keyframes stagePulse {50% {box-shadow:0 0 0 6px #2f7fb000}}
+@media(prefers-reduced-motion:reduce){.stage.current {animation:none}}
 #hall #dailyPath {background:#27453e;border-color:#6abe97}
 #encounter {text-align:center;font:800 13px system-ui;padding:5px 2px;color:#fff5dc;background:linear-gradient(90deg,#9d3454 var(--life),#3e213a var(--life))}
 #boons {overflow-x:auto;padding:3px 3px 6px;justify-content:safe center!important}

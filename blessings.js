@@ -2,13 +2,13 @@
 let blessingDraft = null;
 
 function drawBlessings(previous = []) {
-  const pool = upgrades.filter(u => rank(u.id)<(u.cap||Infinity) && (u.id !== 'swift' || duration(rank('swift')+1) < duration()));
+  const pool = upgrades.filter(u => rank(u.id)<(u.cap||Infinity));
   if (hp < maxHearts()) pool.push({id:'heal',name:'Healing light'});
   for (let i=pool.length-1;i>0;i--) {
     const j = Math.floor(gameRandom()*(i+1));
     [pool[i],pool[j]] = [pool[j],pool[i]];
   }
-  // Prioritize unseen options, even with full hearts or maxed dash speed.
+  // Prioritize unseen options, even with full hearts.
   const fresh = pool.filter(u => !previous.includes(u));
   const repeats = pool.filter(u => previous.includes(u));
   return {offer:[...fresh,...repeats].slice(0,3), selected:null};
@@ -24,7 +24,6 @@ function blessingEffect(id) {
     case 'blast': return ['Splash damage on kill',change(level)];
     case 'fortune': return ['Extra gold per floor',change(level*5,5)];
     case 'combo': return ['Base points per kill',change(100+level*50,50)];
-    case 'swift': return ['Dash speed','+'+Math.round((duration()/duration(level+1)-1)*100)+'%'];
     case 'heal': return ['Hearts',change(hp)];
   }
 }

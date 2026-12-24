@@ -5,7 +5,7 @@ const powers = [
   ['critical','Keen edge','Every third dash deals double damage.','✦'],
   ['poison','Venom','Hit targets lose 1 HP for two turns.','☠'],
   ['wind','Second wind','Survive one fatal hit with 1 heart.','♥'],
-  ['guard','Stone skin','Gain a shield every 12 moves.','◆'],
+  ['guard','Stone skin','Gain a shield every 20 moves (hold up to 3).','◆'],
   ['thorns','Thorns','Blocking a hit damages the nearest enemy.','✹',2],
   ['leech','Life drain','Recover a heart every 12 kills.','♨'],
   ['vigor','Vitality','Gain a heart and +1 maximum HP.','❤',2],
@@ -24,6 +24,211 @@ function blessingArt(id) {
 function activeLinks() {
   return synergies.filter(([a,b])=>linked(a,b)).map(([, ,name,desc])=>'<p class="blessingInfo"><strong>★ '+name+'</strong>'+desc+'</p>').join('');
 }
+// Titans (type 5) fill a 2x2 square from their x,y corner. They block dashes like a wall:
+// dashing into one stops you beside it and strikes it once.
+const TITAN = 5;
+const isTitan = e => e.type===TITAN;
+const enemyCells = e => isTitan(e) ? [[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>key(e.x+a,e.y+b)) : [key(e.x,e.y)];
+const titanAt = (x,y) => enemies.find(e=>isTitan(e)&&x>=e.x&&x<e.x+2&&y>=e.y&&y<e.y+2);
+// Shield skeletons (type 6) stand like a wall while their shield is up: a dash stops beside
+// one and the hit breaks the shield. After that they are ordinary skeletons.
+// Spectres (type 7) never block a dash. They are solid only on every third dash of the
+// floor; on other dashes every hit and effect passes through them, and so do you.
+const GUARD = 6, SPECTRE = 7;
+const spectreSolid = n => n%3===0;
+// The dash being resolved, or between turns the dash about to be made.
+const dashNumber = () => resolvingTurn ? moves : moves+1;
+const phased = e => e.type===SPECTRE && !e.dead && !spectreSolid(dashNumber());
+const wallAt = (x,y) => titanAt(x,y) || enemies.find(e=>e.guard&&e.x===x&&e.y===y);
+// The board a dash slides over: walls, crates, Titans and raised shields all stop it.
+function dashBoard() {
+  const crateKeys=new Set(crates.keys());
+  for (const e of enemies) if (isTitan(e)||e.guard) enemyCells(e).forEach(k=>crateKeys.add(k));
+  return {...layout,crateKeys};
+}
+// Called before any damage lands. Returns true when the hit is absorbed.
+function shrugOff(e) {
+  const [x,y]=center(e.x,e.y);
+  if (e.guard) {
+    e.guard=false;
+    burst(x,y,'#b8cde0',26);
+    burst(x,y,'#ffffff',8);
+    labels.push({x,y,text:'SHIELD BROKEN',life:.8,color:'#c9dcf0'});
+    shake=Math.max(shake,6);
+    audio(620,.12,'square');
+    audio(180,.25,'square');
+    vibrate(12);
+    return true;
+  }
+  if (phased(e)) {
+    burst(x,y,'#bfe6ff',6);
+    labels.push({x,y,text:'PHASED',life:.6,color:'#bfe6ff'});
+    audio(1200,.18,'sine');
+    return true;
+  }
+  return false;
+}
+// Only ordinary skeletons take up shields, and only where every crate and shield state
+// keeps the floor clearable and each raised shield can be reached by a dash.
+function placeGuards() {
+  if (floor<4 || journey.tutorial) return;
+  const r=rng((seed^0x2c1b3c6d)>>>0), L=layout;
+  if (r()>=.6) return;
+  const lead=floor%5===0 ? L.es[0] : null;
+  let guards=new Set();
+  for (const e of L.es) {
+    if (guards.size>=(floor<12?1:2)) break;
+    if (e===lead || e.type!==1 || r()>=.5) continue;
+    const next=new Set([...guards,key(e.x,e.y)]);
+    if (guardsFair(L,next)) {guards=next;e.type=GUARD}
+  }
+}
+function guardsFair(L,guards) {
+  const titan=L.es.find(isTitan), body=new Set(titan?enemyCells(titan):[]);
+  const blocks=new Set([...L.blocks,...body]), keys=[...(L.crateKeys||[]),...guards];
+  let test;
+  for (let mask=0;mask<1<<keys.length;mask++) {
+    const shut=new Set(keys.filter((_,i)=>mask&1<<i));
+    test={...L,blocks,crateKeys:shut,es:L.es.filter(e=>!isTitan(e)&&!shut.has(key(e.x,e.y)))};
+    if (!solvable(test)) return false;
+    for (const k of guards) if (shut.has(k) && !titanHittable(test,new Set([k]))) return false;
+    if (titan && !titanHittable(test,body)) return false;
+  }
+  // The last mask has every crate and shield up: the safest set of tiles to move onto.
+  L.reach=test.reach;
+  return true;
+}
+// Spectres replace a few goblins and slimes. They never block, so the layout stays fair.
+function placeSpectres() {
+  if (floor<7 || journey.tutorial) return;
+  const r=rng((seed^0x7f4a7c15)>>>0);
+  const lead=floor%5===0 ? layout.es[0] : null;
+  let n=0;
+  for (const e of layout.es) {
+    if (n>=3) break;
+    if (e!==lead && (e.type===0||e.type===2) && r()<.15) {e.type=SPECTRE;n++}
+  }
+}
+// The plain skeleton's chipped iron sword, raised beside it so its outline differs from the shield skeleton.
+function drawSkeletonSword() {
+  g.save();
+  g.translate(18,10);
+  g.rotate(.32);
+  shape([[-3.5,-6],[-4,-34],[0,-41],[4,-34],[3.5,-6]],'#a9b2bb','#242b39',2);
+  shape([[0,-38],[3,-33],[2.6,-7],[0,-7]],'#d7dde2',null);
+  shape([[-4,-24],[-1.5,-21],[-4,-18]],'#242b39',null);
+  armor(-9,-7,18,4,2,'#8a6a3f');
+  armor(-2.5,-3,5,10,2,'#e2d0ad');
+  oval(0,8,3,3,'#e2d0ad','#242b39');
+  g.restore();
+  oval(15,9,4.5,4,'#f0e2c5','#302d3d');
+}
+// A steel heater shield held in front of a skeleton, in the 60-unit monster space.
+function drawTowerShield() {
+  shape([[-19,-3],[19,-3],[19,12],[0,25],[-19,12]],'#56708c','#1c2433',3);
+  shape([[-15,0],[15,0],[15,10],[0,21],[-15,10]],'#7f9cb8',null);
+  rr(-2,0,4,20,1,'#c9d7e4');
+  rr(-15,6,30,3,1,'#c9d7e4');
+  oval(0,7,4.5,4.5,'#e6edf5','#1c2433');
+  for (const [x,y] of [[-15,0],[15,0],[-15,10],[15,10]]) oval(x,y,1.6,1.6,'#e6edf5');
+}
+// A wisp that is faint while out of phase. Pips count toward its solid dash.
+function drawSpectre(e,t) {
+  const solid=!phased(e), a0=g.globalAlpha, lit=dashNumber()%3||3;
+  const sway=Math.sin(t/300+e.y)*3;
+  g.save();
+  g.translate(0,-4+Math.sin(t/260+e.x)*2);
+  g.globalAlpha=a0*(solid?1:.36+.08*Math.sin(t/120+e.x));
+  if (solid && !e.dead) {g.save();g.globalCompositeOperation='lighter';oval(0,-2,27,29,'#8fd8ff26');g.restore()}
+  shape([[-21,-2],[-12,-8],[-11,2]],'#c6e3fb','#3a4f6e',2);
+  shape([[21,-2],[12,-8],[11,2]],'#c6e3fb','#3a4f6e',2);
+  g.beginPath();
+  g.moveTo(-15,6);
+  g.bezierCurveTo(-17,-28,17,-28,15,6);
+  g.quadraticCurveTo(14+sway,22,8,16);
+  g.quadraticCurveTo(4,27,0,18);
+  g.quadraticCurveTo(-4,27,-8,16);
+  g.quadraticCurveTo(-14+sway,22,-15,6);
+  g.closePath();
+  g.fillStyle='#dcefff';
+  g.fill();
+  g.strokeStyle='#3a4f6e';
+  g.lineWidth=2.5;
+  g.stroke();
+  oval(-6,-8,4,5.5,'#1d2840');
+  oval(6,-8,4,5.5,'#1d2840');
+  if (solid && !e.dead) {oval(-6,-8,1.8,2.4,'#7fe0ff');oval(6,-8,1.8,2.4,'#7fe0ff')}
+  oval(0,3,3,4,'#1d2840');
+  g.restore();
+  if (e.dead) return;
+  for (let i=0;i<3;i++) oval(-8+i*8,28,2.6,2.6,i<lit?'#9fe6ff':'#1d2b3c','#0c1622');
+  if (e.maxHp>1) {rr(-21,-33,42,6,3,'#252332');rr(-20,-32,40*e.hp/e.maxHp,4,2,'#f4b65e')}
+}
+// The 12 tiles around a Titan's body, hit by its slam.
+function titanRing(e) {
+  const ring=[];
+  for (let x=e.x-1;x<=e.x+2;x++) for (let y=e.y-1;y<=e.y+2;y++)
+    if (x<e.x||x>e.x+1||y<e.y||y>e.y+1) ring.push({x,y});
+  return ring;
+}
+// Uses its own random stream, so fixed chapter layouts keep their walls and other monsters.
+// In crowded rooms the Titan takes the place of ordinary monsters standing on its square.
+function placeTitan() {
+  if (floor<6 || floor%10===0 || journey.tutorial) return;
+  const r=rng((seed^0x5bd1e995)>>>0);
+  if (floor%10!==5 && r()>=.3) return;
+  const L=layout;
+  const taken=new Set([key(L.start.x,L.start.y),...L.blocks,...(L.mud||[]),...(L.crateKeys||[]),
+    ...[...L.items,...(L.spikes||[]),...(L.portals||[])].map(o=>key(o.x,o.y))]);
+  const spots=[];
+  for (let x=0;x<L.w-1;x++) for (let y=0;y<L.h-1;y++) {
+    const cells=enemyCells({type:TITAN,x,y});
+    if (cells.every(k=>!taken.has(k))) spots.push({x,y,cells});
+  }
+  for (let i=spots.length-1;i>0;i--) {const j=Math.floor(r()*(i+1));[spots[i],spots[j]]=[spots[j],spots[i]]}
+  for (const spot of spots) {
+    const body=new Set(spot.cells);
+    const walled={...L,blocks:new Set([...L.blocks,...body]),es:L.es.filter(e=>!body.has(key(e.x,e.y)))};
+    if (!allCrateStatesReachable(walled) || !titanHittable(walled,body)) continue;
+    L.reach=walled.reach;
+    L.es=[...walled.es,{x:spot.x,y:spot.y,type:TITAN}];
+    return;
+  }
+}
+// Some reachable dash must end against the Titan's body (not stopped early by mud).
+function titanHittable(L,cells) {
+  const stops=[L.start],seen=new Set([key(L.start.x,L.start.y)]);
+  for (const s of stops) for (const [dx,dy] of dirs) {
+    const path=slide(L,s.x,s.y,dx,dy),end=path.at(-1)||s;
+    if (!(path.length&&L.mud?.has(key(end.x,end.y))) && cells.has(key(end.x+dx,end.y+dy))) return true;
+    if (path.length && !seen.has(key(end.x,end.y))) {seen.add(key(end.x,end.y));stops.push({x:end.x,y:end.y})}
+  }
+  return false;
+}
+// A moss-covered stone golem, drawn in the same 60-unit space as other monsters (scaled 2x).
+function drawTitan(e,t) {
+  const slam=!e.dead&&!e.frozen&&threats.some(a=>a.e===e);
+  const breathe=e.dead?0:Math.sin(t/420)*.8;
+  if (!e.dead) oval(0,24,27,6,'#10172399');
+  g.translate(0,breathe);
+  armor(-17,12,13,13,4,'#6f6a62');
+  armor(4,12,13,13,4,'#6f6a62');
+  armor(-29,-9,12,24,6,'#857f74');
+  armor(17,-9,12,24,6,'#857f74');
+  oval(-23,17,7,5,'#9a9387','#202332');
+  oval(23,17,7,5,'#9a9387','#202332');
+  shape([[-19,-20],[-8,-27],[9,-27],[20,-19],[22,8],[14,17],[-14,17],[-22,8]],'#a29b8d');
+  shape([[-19,-20],[-8,-27],[9,-27],[20,-19],[12,-21],[-2,-18],[-12,-22]],'#6fa05a',null);
+  oval(-22,-13,6,4,'#6fa05a');
+  oval(23,-11,5,3,'#6fa05a');
+  g.strokeStyle='#5d574e';g.lineWidth=2;g.beginPath();
+  g.moveTo(-12,0);g.lineTo(-6,6);g.lineTo(-9,12);g.moveTo(11,-4);g.lineTo(6,3);g.stroke();
+  rr(-13,-14,26,9,4,'#3a3630');
+  const eye=slam?'#ff6a4d':'#ffc96b';
+  if (e.dead) for (const x of [-6,6]) {g.save();g.translate(x,-10);g.rotate(Math.PI/4);rr(-4,-1.2,8,2.4,1,'#ffe8b0');g.rotate(Math.PI/2);rr(-4,-1.2,8,2.4,1,'#ffe8b0');g.restore()}
+  else {oval(-6,-10,3.2,2.6,eye);oval(6,-10,3.2,2.6,eye);if(slam){g.save();g.globalCompositeOperation='lighter';oval(0,-10,15,7,'#ff6a4d33');g.restore()}}
+  if (!e.dead) {rr(-21,-35,42,6,3,'#252332');rr(-20,-34,40*e.hp/e.maxHp,4,2,'#f4b65e')}
+}
 function setupLayout() {
   if (journey.mode==='campaign') layout.theme=chapterIndex();
   if (challenge()) layout.theme=(floor+Number(journey.day.slice(-2)))%5;
@@ -36,13 +241,21 @@ function setupLayout() {
     journey.tutorial=true;
   } else journey.tutorial=false;
   if (floor%10===0) layout.es=layout.es.slice(0,5+chapterIndex());
+  placeTitan();
+  placeGuards();
+  placeSpectres();
 }
 function setupEncounter() {
   journey.wardUsed=false;
   if (rank('luck')) rerollsLeft++;
   if (heroIs('Jade')&&journey.clears>0&&journey.clears%2===0) hp=Math.min(maxHearts(),hp+1);
   for(const [i,e] of enemies.entries()) {
-    if (i%3===1 && floor>=8) e.hp=e.maxHp+=Math.min(5,Math.floor(floor/8));
+    if (i%3===1 && floor>=8 && !isTitan(e) && e.type!==SPECTRE) e.hp=e.maxHp+=Math.min(5,Math.floor(floor/8));
+    // A spectre can only be hit on one dash in three; a shield costs one extra dash.
+    if (e.type===SPECTRE) limit+=3;
+    if (e.guard) limit+=2;
+    // Each hit needs a dash in and usually one back out, so give two moves per Titan HP.
+    if (isTitan(e)) {e.hp=e.maxHp=8+Math.floor(floor/5);limit+=2*e.hp}
   }
   if (floor%10===0) {
     const guardian=enemies[0];
@@ -93,6 +306,15 @@ function updateJourneyHud() {
   } else if(boss && !moves) {
     $('hint').hidden=false;
     $('hint').textContent='Avoid landing on red tiles. Hit the crowned guardian.';
+  } else if(enemies.some(isTitan) && !moves) {
+    $('hint').hidden=false;
+    $('hint').textContent='Dash into the Titan to hit it. Its slam hits every tile around it.';
+  } else if(enemies.some(e=>e.guard) && !moves) {
+    $('hint').hidden=false;
+    $('hint').textContent='Shielded skeletons stop you like a wall. Dash into one to break its shield.';
+  } else if(enemies.some(e=>e.type===SPECTRE) && !moves) {
+    $('hint').hidden=false;
+    $('hint').textContent='Spectres are solid only on every 3rd dash. When all 3 pips glow, strike.';
   }
 }
 function bladePower() {
@@ -102,6 +324,8 @@ function beginTurn() {
   resolvingTurn=true;
   combo=0;
   moves++;
+  // Stone skin counts moves for the whole run, not per floor.
+  if (rank('guard')) journey.guardMoves=(journey.guardMoves||0)+1;
   if (moves===1) eventCount('first_move');
 }
 function onKill() {
@@ -111,6 +335,7 @@ function onKill() {
   if (rank('momentum')&&combo===2) limit+=2;
 }
 function strike(e) {
+  if (phased(e)) return shrugOff(e);
   const extra=linked('critical','frost')&&e.frozen?3:0;
   damage(e,bladePower()*(rank('critical')&&moves%3===0?2:1)+extra);
   if (e.hp>0) {
@@ -127,7 +352,8 @@ function turnEffects() {
     if(e.frozen) e.frozen--;
     if(e.poison) {e.poison--;damage(e,1)}
   }
-  if(rank('guard')&&moves%12===0) shield=true;
+  // A floor-clearing dash skips this, so the shield arrives at the end of the next turn.
+  if(rank('guard')&&journey.guardMoves>=20) {journey.guardMoves-=20;addShield();}
 }
 function reflectHit() {
   if(!rank('thorns'))return;
